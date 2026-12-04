@@ -1,0 +1,690 @@
+openapi: 3.0.3
+info:
+  title: SGM - Sistema de Gestión de Mantenimiento
+  version: 1.0.0
+  description: |
+    Contrato HTTP del Sistema de Gestión de Mantenimiento (SGM).
+    Implementa los casos de uso CU-01 a CU-04: validación de usuarios
+    institucionales, creación de reportes, asignación automática de técnicos
+    y actualización auditada del estado de los incidentes.
+servers:
+  - url: http://localhost:3000
+    description: Servidor local de desarrollo
+tags:
+  - name: Salud
+    description: Comprobaciones de disponibilidad y publicación del contrato.
+  - name: Autenticación
+    description: Validación de usuarios institucionales (CU-01).
+  - name: Catálogo
+    description: Categorías, subcategorías y especialidades configurables (QA-04).
+  - name: Incidentes
+    description: Creación, consulta, actualización de estado e historial (CU-02 a CU-04).
+paths:
+  /health:
+    get:
+      tags:
+        - Salud
+      operationId: healthCheck
+      summary: Comprobar que la API responde
+      responses:
+        '200':
+          description: Proceso HTTP activo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+              example:
+                status: ok
+  /openapi.yaml:
+    get:
+      tags:
+        - Salud
+      operationId: getOpenApiDocument
+      summary: Obtener el contrato OpenAPI publicado por la API
+      responses:
+        '200':
+          description: Documento OpenAPI 3.0.3 en formato YAML.
+          content:
+            application/yaml:
+              schema:
+                type: string
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/validate:
+    post:
+      tags:
+        - Autenticación
+      operationId: validateInstitutionalUser
+      summary: Validar un usuario institucional (CU-01)
+      description: |
+        Consulta la base de datos simulada de usuarios. Si el código no existe
+        responde 404; si existe pero el rol no coincide responde 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateUserRequest'
+            example:
+              institutionalCode: EST-001
+              role: estudiante
+      responses:
+        '200':
+          description: Usuario validado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/InstitutionalUser'
+              example:
+                data:
+                  id: 11111111-1111-4111-8111-111111111111
+                  institutionalCode: EST-001
+                  fullName: Ana Torres
+                  role: estudiante
+                  specialty: null
+                  isAvailable: true
+                  createdAt: '2026-01-01T00:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/catalog:
+    get:
+      tags:
+        - Catálogo
+      operationId: listCatalog
+      summary: Listar categorías y subcategorías configuradas (QA-04)
+      responses:
+        '200':
+          description: Catálogo disponible para clasificar reportes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+              example:
+                data:
+                  - id: 1
+                    name: Electricidad
+                    subcategory: Iluminación
+                    specialty: electricidad
+                    defaultPriority: alta
+                  - id: 3
+                    name: Climatización
+                    subcategory: Aire acondicionado
+                    specialty: climatizacion
+                    defaultPriority: media
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/incidents:
+    get:
+      tags:
+        - Incidentes
+      operationId: listIncidents
+      summary: Listar incidentes (R-03)
+      description: |
+        Sin parámetros devuelve todos los incidentes. Con specialistCode
+        devuelve solo los incidentes de la especialidad del técnico o los
+        asignados a él.
+      parameters:
+        - name: specialistCode
+          in: query
+          required: false
+          description: Código institucional del técnico que consulta.
+          schema:
+            type: string
+            maxLength: 40
+          example: TEC-ELEC-01
+      responses:
+        '200':
+          description: Incidentes encontrados, ordenados del más reciente al más antiguo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Incident'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Incidentes
+      operationId: createIncident
+      summary: Crear un reporte y asignar un técnico automáticamente (CU-02 y CU-03)
+      description: |
+        Valida el reportante y la categoría, calcula la prioridad final y busca
+        un técnico disponible de la especialidad. Si no hay técnico disponible,
+        el incidente queda En espera. La notificación se devuelve dentro de la
+        respuesta JSON (R-05).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+            example:
+              reporterCode: EST-001
+              location: Aula 204
+              categoryId: 1
+              severity: media
+              description: Las luces del aula no encienden.
+      responses:
+        '201':
+          description: Incidente creado y clasificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIncidentResponse'
+              example:
+                data:
+                  id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+                  reporterId: 11111111-1111-4111-8111-111111111111
+                  reporterCode: EST-001
+                  reporterName: Ana Torres
+                  location: Aula 204
+                  categoryId: 1
+                  categoryName: Electricidad
+                  categorySubcategory: Iluminación
+                  categorySpecialty: electricidad
+                  severity: media
+                  priority: alta
+                  description: Las luces del aula no encienden.
+                  status: Asignado
+                  assignedSpecialistId: 44444444-4444-4444-8444-444444444444
+                  assignedSpecialistCode: TEC-ELEC-01
+                  assignedSpecialistName: Jorge Ramírez
+                  notificationMessage: Reporte asignado a Jorge Ramírez (TEC-ELEC-01), especialista en electricidad.
+                  createdAt: '2026-01-01T00:00:00.000Z'
+                  updatedAt: '2026-01-01T00:00:00.000Z'
+                notificationMessage: Reporte asignado a Jorge Ramírez (TEC-ELEC-01), especialista en electricidad.
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/incidents/{id}/status:
+    patch:
+      tags:
+        - Incidentes
+      operationId: updateIncidentStatus
+      summary: Actualizar el estado de un incidente (CU-04)
+      description: |
+        Solo el técnico asignado y de la especialidad del incidente puede
+        actualizarlo (R-03 / QA-03). Los estados Pausado y Cancelado exigen
+        justificación. Toda transición se registra en incident_history.
+      parameters:
+        - $ref: '#/components/parameters/IncidentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentStatusRequest'
+            example:
+              specialistCode: TEC-ELEC-01
+              status: En proceso
+              justification: null
+      responses:
+        '200':
+          description: Incidente actualizado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Incident'
+              example:
+                data:
+                  id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+                  reporterId: 11111111-1111-4111-8111-111111111111
+                  reporterCode: EST-001
+                  reporterName: Ana Torres
+                  location: Aula 204
+                  categoryId: 1
+                  categoryName: Electricidad
+                  categorySubcategory: Iluminación
+                  categorySpecialty: electricidad
+                  severity: media
+                  priority: alta
+                  description: Las luces del aula no encienden.
+                  status: En proceso
+                  assignedSpecialistId: 44444444-4444-4444-8444-444444444444
+                  assignedSpecialistCode: TEC-ELEC-01
+                  assignedSpecialistName: Jorge Ramírez
+                  notificationMessage: Reporte asignado a Jorge Ramírez (TEC-ELEC-01), especialista en electricidad.
+                  createdAt: '2026-01-01T00:00:00.000Z'
+                  updatedAt: '2026-01-02T00:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/incidents/{id}/history:
+    get:
+      tags:
+        - Incidentes
+      operationId: getIncidentHistory
+      summary: Consultar el historial de cambios de estado (QA-03)
+      parameters:
+        - $ref: '#/components/parameters/IncidentId'
+      responses:
+        '200':
+          description: Historial auditable del incidente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IncidentHistoryEntry'
+              example:
+                data:
+                  - id: 1
+                    incidentId: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+                    changedById: 44444444-4444-4444-8444-444444444444
+                    changedByCode: TEC-ELEC-01
+                    changedByName: Jorge Ramírez
+                    previousStatus: Asignado
+                    newStatus: En proceso
+                    justification: null
+                    changedAt: '2026-01-02T00:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  parameters:
+    IncidentId:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID del incidente.
+      schema:
+        type: string
+        format: uuid
+      example: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+  schemas:
+    UserRole:
+      type: string
+      enum:
+        - estudiante
+        - docente
+        - personal
+        - tecnico
+        - admin
+    Severity:
+      type: string
+      enum:
+        - baja
+        - media
+        - alta
+        - critica
+    Priority:
+      type: string
+      enum:
+        - baja
+        - media
+        - alta
+        - critica
+    IncidentStatus:
+      type: string
+      enum:
+        - Asignado
+        - En espera
+        - En proceso
+        - Pausado
+        - Terminado
+        - Cancelado
+    UpdatableIncidentStatus:
+      type: string
+      enum:
+        - En proceso
+        - Pausado
+        - Terminado
+        - Cancelado
+    ValidateUserRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - institutionalCode
+        - role
+      properties:
+        institutionalCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: EST-001
+        role:
+          $ref: '#/components/schemas/UserRole'
+    InstitutionalUser:
+      type: object
+      required:
+        - id
+        - institutionalCode
+        - fullName
+        - role
+        - specialty
+        - isAvailable
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        institutionalCode:
+          type: string
+          example: EST-001
+        fullName:
+          type: string
+          example: Ana Torres
+        role:
+          $ref: '#/components/schemas/UserRole'
+        specialty:
+          type: string
+          nullable: true
+          example: electricidad
+        isAvailable:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    Category:
+      type: object
+      required:
+        - id
+        - name
+        - subcategory
+        - specialty
+        - defaultPriority
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Electricidad
+        subcategory:
+          type: string
+          example: Iluminación
+        specialty:
+          type: string
+          example: electricidad
+        defaultPriority:
+          $ref: '#/components/schemas/Priority'
+    CreateIncidentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reporterCode
+        - location
+        - categoryId
+        - severity
+        - description
+      properties:
+        reporterCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: EST-001
+        location:
+          type: string
+          minLength: 1
+          maxLength: 160
+          example: Aula 204
+        categoryId:
+          type: integer
+          minimum: 1
+          example: 1
+        severity:
+          $ref: '#/components/schemas/Severity'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: Las luces del aula no encienden.
+    Incident:
+      type: object
+      required:
+        - id
+        - reporterId
+        - reporterCode
+        - reporterName
+        - location
+        - categoryId
+        - categoryName
+        - categorySubcategory
+        - categorySpecialty
+        - severity
+        - priority
+        - description
+        - status
+        - assignedSpecialistId
+        - assignedSpecialistCode
+        - assignedSpecialistName
+        - notificationMessage
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        reporterId:
+          type: string
+          format: uuid
+        reporterCode:
+          type: string
+          example: EST-001
+        reporterName:
+          type: string
+          example: Ana Torres
+        location:
+          type: string
+          example: Aula 204
+        categoryId:
+          type: integer
+          example: 1
+        categoryName:
+          type: string
+          example: Electricidad
+        categorySubcategory:
+          type: string
+          example: Iluminación
+        categorySpecialty:
+          type: string
+          example: electricidad
+        severity:
+          $ref: '#/components/schemas/Severity'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/IncidentStatus'
+        assignedSpecialistId:
+          type: string
+          format: uuid
+          nullable: true
+        assignedSpecialistCode:
+          type: string
+          nullable: true
+          example: TEC-ELEC-01
+        assignedSpecialistName:
+          type: string
+          nullable: true
+          example: Jorge Ramírez
+        notificationMessage:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CreateIncidentResponse:
+      type: object
+      required:
+        - data
+        - notificationMessage
+      properties:
+        data:
+          $ref: '#/components/schemas/Incident'
+        notificationMessage:
+          type: string
+          description: Notificación interna devuelta dentro de la respuesta JSON (R-05).
+    UpdateIncidentStatusRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - specialistCode
+        - status
+      properties:
+        specialistCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: TEC-ELEC-01
+        status:
+          $ref: '#/components/schemas/UpdatableIncidentStatus'
+        justification:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Obligatoria cuando status es Pausado o Cancelado.
+    IncidentHistoryEntry:
+      type: object
+      required:
+        - id
+        - incidentId
+        - changedById
+        - changedByCode
+        - changedByName
+        - previousStatus
+        - newStatus
+        - justification
+        - changedAt
+      properties:
+        id:
+          type: integer
+          example: 1
+        incidentId:
+          type: string
+          format: uuid
+        changedById:
+          type: string
+          format: uuid
+        changedByCode:
+          type: string
+          example: TEC-ELEC-01
+        changedByName:
+          type: string
+          example: Jorge Ramírez
+        previousStatus:
+          $ref: '#/components/schemas/IncidentStatus'
+        newStatus:
+          $ref: '#/components/schemas/IncidentStatus'
+        justification:
+          type: string
+          nullable: true
+        changedAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - code
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          example: VALIDATION_ERROR
+  responses:
+    InvalidInput:
+      description: Cuerpo o parámetros que no cumplen el contrato o las reglas del SGM.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: description es obligatorio y debe ser texto.
+            code: VALIDATION_ERROR
+    Unauthorized:
+      description: El usuario existe pero el rol declarado no coincide con el registrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: El usuario EST-001 no tiene el rol docente.
+            code: UNAUTHORIZED
+    Forbidden:
+      description: El usuario no tiene permisos para consultar o actualizar el incidente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Solo el técnico asignado y de la especialidad del incidente puede actualizar su estado.
+            code: FORBIDDEN
+    NotFound:
+      description: El usuario, la categoría o el incidente solicitado no existe.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: No existe el incidente aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.
+            code: NOT_FOUND
+    InternalError:
+      description: Error interno no expuesto al consumidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Ocurrió un error interno.
+            code: INTERNAL_ERROR

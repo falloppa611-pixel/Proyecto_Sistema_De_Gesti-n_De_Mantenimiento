@@ -1,0 +1,237 @@
+{
+  "info": {
+    "name": "SGM - Sistema de Gestión de Mantenimiento",
+    "description": "Colección de pruebas manuales para los flujos CU-01 a CU-04 del SGM. Ejecuta las peticiones en orden; la creación de un incidente guarda su id en la variable incidentId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "incidentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "02 - Validar estudiante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionalCode\": \"EST-001\",\n  \"role\": \"estudiante\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "validate"]
+        }
+      }
+    },
+    {
+      "name": "03 - Validar docente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionalCode\": \"DOC-001\",\n  \"role\": \"docente\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "validate"]
+        }
+      }
+    },
+    {
+      "name": "04 - Catálogo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/catalog",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "catalog"]
+        }
+      }
+    },
+    {
+      "name": "05 - Crear incidente de electricidad",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Queda asignado', function () { pm.expect(pm.response.json().data.status).to.eql('Asignado'); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('incidentId', body.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reporterCode\": \"EST-001\",\n  \"location\": \"Aula 204\",\n  \"categoryId\": 1,\n  \"severity\": \"media\",\n  \"description\": \"Las luces del aula no encienden.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents"]
+        }
+      }
+    },
+    {
+      "name": "06 - Crear incidente de higiene (En espera)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reporterCode\": \"EST-001\",\n  \"location\": \"Baño del bloque B\",\n  \"categoryId\": 5,\n  \"severity\": \"media\",\n  \"description\": \"No hay papel higiénico ni jabón.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents"]
+        }
+      }
+    },
+    {
+      "name": "07 - Listar incidentes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents"]
+        }
+      }
+    },
+    {
+      "name": "08 - Listar incidentes de TEC-ELEC-01",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents?specialistCode=TEC-ELEC-01",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents"],
+          "query": [
+            {
+              "key": "specialistCode",
+              "value": "TEC-ELEC-01"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 - Pasar incidente a En proceso",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"En proceso\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "10 - Pausar incidente con justificación",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"Pausado\",\n  \"justification\": \"Falta un repuesto para completar la reparación.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "11 - Consultar historial",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/history",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "history"]
+        }
+      }
+    },
+    {
+      "name": "12 - Contrato OpenAPI",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/openapi.yaml",
+          "host": ["{{baseUrl}}"],
+          "path": ["openapi.yaml"]
+        }
+      }
+    }
+  ]
+}
