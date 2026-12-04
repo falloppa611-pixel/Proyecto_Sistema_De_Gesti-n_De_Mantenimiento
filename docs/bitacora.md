@@ -292,3 +292,23 @@ Documentación reproducible y ejemplos para la revisión del docente.
 - Alcance pendiente: identidad de sesión, concurrencia, eventos, servicios
   distribuidos y experimentos de calidad. Las pruebas de este incremento
   no acreditan todavía las metas cuantitativas de calidad.
+
+
+## Incremento de identidad y permisos — 2026-12-04
+
+- Drivers: R-02, R-03, QA-03 y ADR-0004.
+- Se incorporaron credenciales scrypt con sales diferentes, sesiones Bearer
+  persistidas, caducidad y revocación.
+- La identidad validada determina los permisos de creación, listado,
+  actualización e historial; los códigos enviados no permiten suplantación.
+- Los técnicos se filtran por asignación y especialidad conjuntamente.
+- Los rechazos 401/403 se registran con usuario de sesión y tiempo.
+- Se añadió una migración para instalaciones existentes y se actualizaron
+  el contrato OpenAPI, Postman y las instrucciones.
+- Resultado de preparación: 81 pruebas en verde, compilación correcta y
+  0 violaciones en 46 archivos y 124 dependencias.
+- La prueba HTTP con repositorios en memoria bloquea y audita cien intentos
+  no autorizados sin cambiar estado ni historial.
+- El experimento real se ejecuta con npm run security:e2e y genera
+  reports/security.json. No se registra como aprobado antes de ejecutarlo
+  con la API activa y PostgreSQL real.

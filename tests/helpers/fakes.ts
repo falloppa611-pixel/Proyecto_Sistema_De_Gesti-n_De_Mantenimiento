@@ -1,3 +1,5 @@
+import { MemoryAuthenticationRepository } from './MemoryAuthenticationRepository';
+import { ScryptPasswordVerifier } from '../../src/modules/users/adapters/crypto/ScryptPasswordVerifier';
 import { Category } from '../../src/modules/catalog/domain/category';
 import {
   Incident,
@@ -195,8 +197,8 @@ export class InMemoryIncidentRepository implements IncidentRepository {
       .filter(
         (incident) =>
           !filter ||
-          incident.categorySpecialty === filter.specialty ||
-          incident.assignedSpecialistId === filter.specialistId,
+          (filter.reporterId ? incident.reporterId === filter.reporterId :
+            incident.categorySpecialty === filter.specialty && incident.assignedSpecialistId === filter.specialistId),
       )
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .map((incident) => ({ ...incident }));
@@ -238,9 +240,15 @@ export class InMemoryIncidentRepository implements IncidentRepository {
   }
 }
 
-export function createTestDependencies() {
-  const users = new InMemoryUserRepository();
+export function createTestDependencies(userData: InstitutionalUser[] = testUsers) {
+  const users = new InMemoryUserRepository(structuredClone(userData));
+  const authentication = new MemoryAuthenticationRepository(users);
   return {
+    authentication,
+    audit: authentication,
+    credentials: authentication,
+    sessions: authentication,
+    passwords: new ScryptPasswordVerifier(),
     users,
     categories: new InMemoryCategoryRepository(),
     incidents: new InMemoryIncidentRepository(users),

@@ -1,8 +1,8 @@
 # ADD — Iteración 01: límites del monolito modular
 
 Fecha: 2026-12-04
-Estado: Reorganización y verificaciones estructurales implementadas;
-control de identidad pendiente.
+Estado: Reorganización, verificaciones estructurales e identidad implementadas;
+experimento con PostgreSQL real por ejecutar.
 
 ## 1. Entradas
 
@@ -91,3 +91,20 @@ arquitectura en 37 archivos y 96 dependencias. La vista actual está en
 Permanece abierto el riesgo de identidad descrito en la revisión inicial.
 Los experimentos de rendimiento, concurrencia y fallos no se han ejecutado
 en este incremento.
+
+
+## 10. Revisión del incremento de identidad
+
+Se incorporaron sesiones persistidas, caducidad, revocación y credenciales
+scrypt para las cuentas sintéticas. Los puntos de entrada HTTP protegidos
+utilizan una identidad validada por el servidor. Los permisos de incidentes
+se centralizan en AuthorizedIncidentService.
+
+Se corrigió el filtro de técnicos para exigir especialidad y asignación,
+y se añadió el filtro de reportante. Los rechazos se auditan con la identidad
+de sesión, sin confiar en el código enviado en el cuerpo.
+
+Resultado de preparación: 81 pruebas aprobadas, compilación correcta y
+0 violaciones de dependencias. La prueba HTTP incluye cien rechazos auditados.
+La comprobación contra PostgreSQL real se ejecuta con npm run security:e2e;
+no se da por realizada en este registro. Detalles: docs/seguridad.md y ADR-0004.

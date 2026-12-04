@@ -1,62 +1,34 @@
 # SGM — Sistema de Gestión de Mantenimiento
 
-Monolito modular para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado con historial auditable.
+Prototipo de Arquitectura de Software con usuarios sintéticos. Implementa
+registro, clasificación, asignación y seguimiento de incidentes mediante
+módulos hexagonales, PostgreSQL y una API Express.
 
-Proyecto de Arquitectura de Software. Base funcional de semana 5 en evolución hacia RdA2 y RdA3.
+## Estado actual
 
-## Qué incluye esta versión
+- Módulos: usuarios, catálogo e incidentes, con puertos y adaptadores.
+- Sesiones Bearer con caducidad y revocación; permisos derivados del usuario
+  de la sesión, no de un código elegido en el cuerpo de una petición.
+- Reportantes: acceso a sus propios incidentes e historial.
+- Técnicos: acceso a incidentes asignados a ellos y de su especialidad.
+- Administrador: consulta general; los cambios de estado siguen reservados
+  al técnico asignado.
+- Auditoría de rechazos 401/403 con usuario de sesión, ruta y fecha.
+- Historial de transiciones válidas y justificación para pausa/cancelación.
+- Adaptador alternativo de incidentes en memoria para demostrar sustitución.
+- Contrato OpenAPI, colección Postman, pruebas y reglas de dependencias en CI.
 
-- **CU-01:** validación de usuarios institucionales con base de datos simulada.
-- **CU-02:** creación de reportes con ubicación, categoría, gravedad y descripción.
-- **CU-03:** clasificación, cálculo de prioridad y asignación automática de técnicos; estado `En espera` cuando no hay disponibilidad.
-- **CU-04:** actualización de estado por parte del técnico asignado, con justificación obligatoria para `Pausado` y `Cancelado`.
-- Historial auditable de cambios de estado con fecha, hora y usuario.
-- Contrato **OpenAPI 3.0.3** publicado en `docs/openapi.yaml` y servido en `GET /openapi.yaml`.
-- Pruebas automatizadas con **Vitest**: dominio, servicios de aplicación, repositorios y flujos HTTP.
-- Bitácora de incrementos y trazabilidad con los drivers del proyecto.
-
-## Arquitectura actual
-
-La aplicación está organizada en módulos de **usuarios**, **catálogo** e
-**incidentes**. Cada módulo separa dominio, aplicación y adaptadores HTTP y
-PostgreSQL. El dominio define los puertos de repositorio y no importa Express
-ni `pg`. Los imports entre módulos utilizan sus interfaces públicas `index.ts`.
-
-| Elemento | Responsabilidad |
-|---|---|
-| `src/modules/users/` | Usuarios institucionales, roles, especialidades y validación. |
-| `src/modules/catalog/` | Categorías y subcategorías de mantenimiento. |
-| `src/modules/incidents/` | Registro, asignación, estados e historial. |
-| `src/shared/domain/` | Errores y vocabulario de prioridad compartidos. |
-| `src/shared/application/` | Validaciones de entrada reutilizables. |
-| `src/shared/adapters/http/` | Traducción de errores a respuestas HTTP. |
-| `src/app.ts` | Composición de dependencias, rutas y adaptadores. |
-| `src/server.ts` | Conexión PostgreSQL y arranque HTTP. |
-
-La vista y las reglas de dependencia están en [docs/views/modulos.md](docs/views/modulos.md).
-Notificaciones sigue siendo una confirmación dentro de la respuesta. La extracción
-por eventos del ADR-0003 se implementará en un incremento posterior. Los controles
-de identidad y concurrencia registrados en el diseño siguen pendientes.
-
-## Stack
-
-- Node.js 24 o superior
-- TypeScript
-- Express 5
-- PostgreSQL 16 (`pg`)
-- OpenAPI 3.0.3
-- Vitest
-- Docker Compose
+La concurrencia, la extracción del servicio de notificaciones, RabbitMQ,
+NGINX y los experimentos de carga y fallos corresponden a incrementos siguientes.
+Los documentos históricos de semana 5 describen la versión anterior.
 
 ## Requisitos
 
-- Node.js 24+ y npm.
-- Docker Desktop con Docker Compose.
-- Git, si se trabajará con el repositorio del equipo.
+Node.js 24+, npm, Git y Docker Desktop con Docker Compose.
 
-## Puesta en marcha
+## Instalación nueva
 
-Desde la carpeta `SGM`:
+Desde la raíz del repositorio, en PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
@@ -65,253 +37,112 @@ docker compose up -d db
 npm run dev
 ```
 
-La API queda disponible en `http://localhost:3000`.
+El ejemplo usa `DB_HOST=127.0.0.1` y `DB_PORT=5433`, para diferenciarlo de
+otras instalaciones de PostgreSQL. La API usa `http://localhost:3000`.
+`/health` comprueba el proceso HTTP; no es una comprobación de la base de datos.
 
-### Si ya existía una base de datos de la plantilla anterior
+## Migrar una instalación que ya contiene reportes
 
-El script `db/init/001_create_sgm.sql` solo se ejecuta cuando el volumen de PostgreSQL está vacío. Si antes se probó la plantilla de reservas, hay que reiniciar el volumen:
-
-```powershell
-docker compose down -v
-docker compose up -d db
-```
-
-> `docker compose down -v` elimina los datos locales del contenedor. Es seguro en este prototipo, pero no debe usarse si ya hay información que se quiera conservar.
-
-### Variables de entorno
-
-`.env.example` contiene valores locales de demostración:
-
-```env
-PORT=3000
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=arquitectura
-DB_USER=postgres
-DB_PASSWORD=postgres
-```
-
-`.env` está excluido de Git. No agregues contraseñas reales, tokens ni datos personales reales al repositorio.
-
-## Comandos
-
-| Comando | Descripción |
-|---|---|
-| `npm run dev` | Inicia la API con `tsx` y ejecuta el servidor de desarrollo. Reinicia el comando después de cambiar código. |
-| `npm run architecture` | Verifica límites de módulos y capas con dependency-cruiser. |
-| `npm run build` | Compila TypeScript en `dist/`. |
-| `npm start` | Ejecuta la versión compilada (`dist/src/server.js`). |
-| `npm test` | Ejecuta todas las pruebas con Vitest. |
-| `npm run test:watch` | Ejecuta Vitest en modo interactivo. |
-
-Comprobación rápida:
+Detener la API, dejar PostgreSQL activo y ejecutar el segundo script:
 
 ```powershell
-Invoke-RestMethod http://localhost:3000/health
-# { status = ok }
+docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/002_auth_sessions.sql
+npm run dev
 ```
 
-## Endpoints
+El script añade credenciales a las siete cuentas sintéticas, sesiones y
+`security_audit`. Puede ejecutarse nuevamente: conserva las credenciales ya
+establecidas. Los scripts de inicialización solo se ejecutan automáticamente
+cuando el volumen de PostgreSQL está vacío. Si personalizaste el usuario o la
+base de datos, ajusta los argumentos de `psql` a tu configuración.
 
-| Método | Ruta | Caso de uso / driver | Respuestas principales |
-|---|---|---|---|
-| `GET` | `/health` | Disponibilidad básica | `200` |
-| `GET` | `/openapi.yaml` | Contrato de API | `200`, `500` |
-| `POST` | `/api/auth/validate` | CU-01, R-02, R-04 | `200`, `400`, `401`, `404`, `500` |
-| `GET` | `/api/catalog` | QA-04 | `200`, `500` |
-| `POST` | `/api/incidents` | CU-02, CU-03, R-01, R-05, QA-01, QA-02 | `201`, `400`, `404`, `500` |
-| `GET` | `/api/incidents` | R-03 | `200`, `403`, `404`, `500` |
-| `PATCH` | `/api/incidents/:id/status` | CU-04, R-03, QA-03 | `200`, `400`, `403`, `404`, `500` |
-| `GET` | `/api/incidents/:id/history` | QA-03 | `200`, `400`, `404`, `500` |
+## Cuentas de demostración
 
-El contrato completo, con esquemas y ejemplos, está en [`docs/openapi.yaml`](docs/openapi.yaml). También puedes importarlo en Swagger Editor o abrirlo desde `http://localhost:3000/openapi.yaml`.
+Contraseña de las cuentas sintéticas: **SgmDemo!2026**.
+Es una credencial pública de este prototipo local, destinada a datos de prueba.
+No representa una integración institucional ni una configuración de producción.
+Cada cuenta guarda un hash scrypt con una sal diferente; el token de sesión
+se guarda únicamente como digest SHA-256 en PostgreSQL.
 
-## Datos semilla
-
-### Usuarios
-
-| Código | Nombre | Rol | Especialidad | Disponible |
-|---|---|---|---|---|
-| `EST-001` | Ana Torres | estudiante | — | — |
-| `DOC-001` | Carlos Mendoza | docente | — | — |
-| `PER-001` | María López | personal | — | — |
-| `TEC-ELEC-01` | Jorge Ramírez | técnico | electricidad | Sí |
-| `TEC-CLIM-01` | Lucía Vega | técnico | climatizacion | Sí |
-| `TEC-HIG-01` | Pedro Salas | técnico | higiene | No |
-| `ADM-001` | Administrador SGM | admin | — | — |
-
-### Catálogo de categorías
-
-| Categoría | Subcategoría | Especialidad | Prioridad por defecto |
-|---|---|---|---|
-| Electricidad | Iluminación | electricidad | alta |
-| Electricidad | Tomas y cableado | electricidad | alta |
-| Climatización | Aire acondicionado | climatizacion | media |
-| Climatización | Ventilación | climatizacion | media |
-| Higiene | Baños y limpieza | higiene | baja |
-| Higiene | Aulas y áreas comunes | higiene | baja |
-| Infraestructura | Paredes y techos | infraestructura | media |
-| Infraestructura | Mobiliario | infraestructura | baja |
-
-La prioridad final se calcula como el mayor valor entre la gravedad reportada y la prioridad por defecto de la categoría.
-
-## Pruebas manuales con Postman
-
-La colección [`docs/postman/SGM.postman_collection.json`](docs/postman/SGM.postman_collection.json) reproduce los flujos CU-01 a CU-04 sin escribir comandos. Está pensada para ejecutarse en orden.
-
-### 1. Importar la colección
-
-1. Abre Postman y pulsa **Import**.
-2. Selecciona el archivo `docs/postman/SGM.postman_collection.json`.
-3. Comprueba que aparece la colección **SGM - Sistema de Gestión de Mantenimiento**.
-
-### 2. Configurar la URL
-
-La colección usa la variable `baseUrl`, inicializada en `http://localhost:3000`. Si cambiaste `PORT` en `.env`, actualízala:
-
-1. Selecciona la colección en la barra lateral.
-2. Abre la pestaña **Variables**.
-3. Cambia el valor de `baseUrl` por el puerto que uses.
-
-### 3. Ejecutar las peticiones en orden
-
-| # | Petición | Qué demuestra |
+| Código | Rol | Especialidad |
 |---|---|---|
-| 01 | Health | La API está en línea. |
-| 02 | Validar estudiante | CU-01 con `EST-001`. |
-| 03 | Validar docente | CU-01 con `DOC-001`. |
-| 04 | Catálogo | QA-04: categorías y especialidades configurables. |
-| 05 | Crear incidente de electricidad | CU-02/CU-03: queda `Asignado` a `TEC-ELEC-01`. |
-| 06 | Crear incidente de higiene | QA-02: queda `En espera` porque `TEC-HIG-01` no está disponible. |
-| 07 | Listar incidentes | Listado general. |
-| 08 | Listar incidentes de TEC-ELEC-01 | R-03: filtro por especialidad y asignación. |
-| 09 | Pasar incidente a En proceso | CU-04. |
-| 10 | Pausar incidente con justificación | Justificación obligatoria para `Pausado`. |
-| 11 | Consultar historial | QA-03: auditoría de los cambios de estado. |
-| 12 | Contrato OpenAPI | `GET /openapi.yaml`. |
+| EST-001 | estudiante | — |
+| DOC-001 | docente | — |
+| PER-001 | personal | — |
+| TEC-ELEC-01 | tecnico | electricidad |
+| TEC-CLIM-01 | tecnico | climatizacion |
+| TEC-HIG-01 | tecnico | higiene; no disponible |
+| ADM-001 | admin | — |
 
-La petición **05** guarda automáticamente el `id` del incidente creado en la variable de colección `incidentId`, que usan las peticiones **09**, **10** y **11**. Por eso conviene ejecutarlas en orden la primera vez.
+## Probar desde PowerShell
 
-### 4. Ejecutar toda la colección de una vez
+Mantener la API activa y usar otra terminal.
 
-1. Pulsa los tres puntos junto al nombre de la colección y elige **Run collection**.
-2. Deja todas las peticiones seleccionadas y pulsa **Run**.
-3. Revisa la pestaña **Test Results**: la petición 05 valida el código `201` y que el estado sea `Asignado`.
-
-### 5. Mantener la colección alineada con el contrato
-
-Si cambia `docs/openapi.yaml`, puedes importar el contrato directamente en Postman (**Import → File**) o generar una colección nueva desde `http://localhost:3000/openapi.yaml`. La colección incluida sigue siendo la referencia de los flujos manuales.
-
-## Pruebas manuales con PowerShell
-
-### 1. Validar un usuario institucional
+### Iniciar sesión del estudiante
 
 ```powershell
-$body = @{
-  institutionalCode = "EST-001"
-  role = "estudiante"
-} | ConvertTo-Json
-
-Invoke-RestMethod -Method Post `
-  -Uri http://localhost:3000/api/auth/validate `
-  -ContentType "application/json" `
-  -Body $body
+$datos = @{ institutionalCode = "EST-001"; role = "estudiante"; password = "SgmDemo!2026" } | ConvertTo-Json
+$sesion = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/validate -ContentType "application/json" -Body $datos
+$headersEstudiante = @{ Authorization = "Bearer $($sesion.accessToken)" }
 ```
 
-### 2. Consultar el catálogo
+### Consultar el catálogo y crear un incidente
 
 ```powershell
-Invoke-RestMethod -Uri http://localhost:3000/api/catalog
+Invoke-RestMethod -Uri http://localhost:3000/api/catalog -Headers $headersEstudiante
+$reporte = @{ location = "Aula 204"; categoryId = 1; severity = "media"; description = "Las luces no encienden." } | ConvertTo-Json
+$creado = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/incidents -Headers $headersEstudiante -ContentType "application/json" -Body $reporte
+$incidentId = $creado.data.id
 ```
 
-### 3. Crear un reporte que se asigna automáticamente
+`reporterCode` es opcional. Si se envía, debe coincidir con la sesión.
+
+### Iniciar sesión del técnico y actualizar el estado
 
 ```powershell
-$body = @{
-  reporterCode = "EST-001"
-  location = "Aula 204"
-  categoryId = 1
-  severity = "media"
-  description = "Las luces del aula no encienden."
-} | ConvertTo-Json
-
-$response = Invoke-RestMethod -Method Post `
-  -Uri http://localhost:3000/api/incidents `
-  -ContentType "application/json" `
-  -Body $body
-
-$response
-$incidentId = $response.data.id
+$datosTecnico = @{ institutionalCode = "TEC-ELEC-01"; role = "tecnico"; password = "SgmDemo!2026" } | ConvertTo-Json
+$sesionTecnico = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/validate -ContentType "application/json" -Body $datosTecnico
+$headersTecnico = @{ Authorization = "Bearer $($sesionTecnico.accessToken)" }
+$cambio = @{ status = "En proceso" } | ConvertTo-Json
+Invoke-RestMethod -Method Patch -Uri "http://localhost:3000/api/incidents/$incidentId/status" -Headers $headersTecnico -ContentType "application/json" -Body $cambio
+Invoke-RestMethod -Uri "http://localhost:3000/api/incidents/$incidentId/history" -Headers $headersEstudiante
 ```
 
-La respuesta debe tener `status = "Asignado"`, `assignedSpecialistCode = "TEC-ELEC-01"` y una `notificationMessage` interna.
-
-### 4. Crear un reporte que queda En espera
+`specialistCode` también es opcional y no permite suplantar a otro técnico.
+La sesión dura dos horas. Para revocarla:
 
 ```powershell
-$body = @{
-  reporterCode = "EST-001"
-  location = "Baño del bloque B"
-  categoryId = 5
-  severity = "media"
-  description = "No hay papel higiénico ni jabón."
-} | ConvertTo-Json
-
-Invoke-RestMethod -Method Post `
-  -Uri http://localhost:3000/api/incidents `
-  -ContentType "application/json" `
-  -Body $body
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/logout -Headers $headersEstudiante
 ```
 
-Como `TEC-HIG-01` no está disponible, el incidente queda `En espera` y sin especialista asignado.
+## Rutas
 
-### 5. Listar y filtrar incidentes
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | /health | Público |
+| GET | /openapi.yaml | Público |
+| POST | /api/auth/validate | Código, rol y contraseña |
+| POST | /api/auth/logout | Sesión válida |
+| GET | /api/catalog | Sesión válida |
+| POST | /api/incidents | Reportante de la sesión |
+| GET | /api/incidents | Limitado por identidad y rol |
+| PATCH | /api/incidents/:id/status | Técnico asignado de la especialidad |
+| GET | /api/incidents/:id/history | Reportante, técnico asignado o administrador |
 
-```powershell
-Invoke-RestMethod -Uri http://localhost:3000/api/incidents
-Invoke-RestMethod -Uri "http://localhost:3000/api/incidents?specialistCode=TEC-ELEC-01"
-```
+Sesión ausente, inválida o caducada: `401`. Sesión válida sin permiso: `403`.
+Los rechazos se guardan en `security_audit`, sin contraseñas ni tokens.
 
-### 6. Actualizar el estado
+## Postman y OpenAPI
 
-```powershell
-$body = @{
-  specialistCode = "TEC-ELEC-01"
-  status = "En proceso"
-} | ConvertTo-Json
+Importar `docs/postman/SGM.postman_collection.json` y ejecutar las peticiones
+en orden. Las peticiones de autenticación guardan `studentToken`,
+`teacherToken` y `technicianToken`. Cada operación usa la identidad necesaria.
+`baseUrl` y `demoPassword` están en las variables de la colección.
 
-Invoke-RestMethod -Method Patch `
-  -Uri "http://localhost:3000/api/incidents/$incidentId/status" `
-  -ContentType "application/json" `
-  -Body $body
-```
+El contrato está en `docs/openapi.yaml` y `GET /openapi.yaml`. Incluye
+el esquema Bearer y los errores de autenticación y autorización.
 
-Para pausar o cancelar se exige `justification`:
-
-```powershell
-$body = @{
-  specialistCode = "TEC-ELEC-01"
-  status = "Pausado"
-  justification = "Falta un repuesto para completar la reparación."
-} | ConvertTo-Json
-
-Invoke-RestMethod -Method Patch `
-  -Uri "http://localhost:3000/api/incidents/$incidentId/status" `
-  -ContentType "application/json" `
-  -Body $body
-```
-
-Un técnico de otra especialidad, o que no sea el asignado, recibe `403 Forbidden`.
-
-### 7. Consultar el historial
-
-```powershell
-Invoke-RestMethod -Uri "http://localhost:3000/api/incidents/$incidentId/history"
-```
-
-También puedes hacer estas mismas pruebas con Postman siguiendo la sección [Pruebas manuales con Postman](#pruebas-manuales-con-postman).
-
-## Pruebas automatizadas
+## Pruebas y arquitectura
 
 ```powershell
 npm test
@@ -319,62 +150,52 @@ npm run architecture
 npm run build
 ```
 
-Las pruebas se organizan por nivel:
+Las pruebas unitarias, HTTP y de persistencia usan repositorios en memoria o
+un `Pool` simulado. Incluyen 100 intentos HTTP no autorizados, caducidad,
+revocación, suplantación de códigos y permisos sobre listados e historial.
 
-| Nivel | Archivos | Qué comprueba |
-|---|---|---|
-| Dominio | `tests/domain/` | Cálculo de prioridad, justificación, transiciones y enums. |
-| Aplicación | `tests/application/` | CU-01 a CU-04, éxitos y errores, sin Express ni PostgreSQL real. |
-| Persistencia | `tests/persistence/` | SQL parametrizado y mapeo de filas con `Pool` simulado. |
-| HTTP | `tests/SgmApi.test.ts` | Flujos completos, códigos `200`, `201`, `400`, `401`, `403`, `404` y publicación de `/openapi.yaml`. |
+### Experimento contra PostgreSQL real
 
-Las pruebas HTTP usan repositorios en memoria para ejecutarse sin Docker. La comprobación con PostgreSQL real se realiza con los ejemplos de PowerShell o la colección Postman.
+Con la API y Docker activos, desde otra terminal:
 
-## Reglas y trazabilidad
+```powershell
+npm run security:e2e
+```
 
-| Driver | Implementación | Evidencia |
-|---|---|---|
-| R-01: respuesta < 3 s | Flujo síncrono con pocas consultas; sin servicios externos. | Pruebas HTTP funcionales; medición de carga pendiente. |
-| R-02: solo usuarios validados reportan | `ValidateUserService` y verificación del reportante en `CreateIncidentService`. | `tests/application/ValidateUserService.test.ts`, `CreateIncidentService.test.ts`. |
-| R-03: técnico solo ve/actualiza su especialidad | Filtro en `ListIncidentsService` y control de permisos en `UpdateIncidentStatusService`. | Pruebas de aplicación y HTTP con `403`. |
-| R-04: base de datos simulada | Datos semilla en `db/init/001_create_sgm.sql`. | Usuarios `EST-001`, `DOC-001`, técnicos y admin. |
-| R-05: notificaciones internas | `notificationMessage` dentro de la respuesta JSON. | `POST /api/incidents`. |
-| R-06: opciones suficientes para clasificar | Catálogo de categorías/subcategorías y cálculo de prioridad. | `GET /api/catalog`, `calculatePriority`. |
-| R-07: técnicos actualizan estados | `PATCH /api/incidents/:id/status` e historial. | `UpdateIncidentStatusService`, `incident_history`. |
-| QA-01: rendimiento | Flujo de creación y asignación en una sola operación. | Prueba funcional; prueba de carga de 40 usuarios pendiente. |
-| QA-02: disponibilidad | Estado `En espera` cuando no hay técnico disponible. | `TEC-HIG-01` con `is_available = false`. |
-| QA-03: seguridad y auditoría | `403` para técnicos ajenos y registro en `incident_history`. | Pruebas de `403` e historial. |
-| QA-04: modificabilidad del catálogo | Categorías y especialidades en base de datos. | `GET /api/catalog`, tabla `categories`. |
-| QA-05: usabilidad | Contrato claro y validaciones con mensajes descriptivos. | `docs/openapi.yaml`; prueba con usuarios pendiente. |
+El script crea un incidente sintético, intenta 100 cambios no autorizados,
+consulta la auditoría en PostgreSQL y comprueba cuatro transiciones válidas
+con su historial. Guarda el resultado real en `reports/security.json` y falla
+si alguna comprobación no se cumple. Este experimento se ejecuta por separado
+de las pruebas con dobles; no se da por aprobado antes de ejecutarlo.
 
-## Estructura del proyecto
+## Sustitución de adaptador
 
-El código actual está en `src/modules/` y `src/shared/`. En cada módulo,
-`domain/` contiene entidades y puertos; `application/`, los casos de uso; y
-`adapters/`, las implementaciones HTTP y PostgreSQL. Las pruebas conservan su
-organización por nivel en `tests/` y utilizan las nuevas rutas de importación.
+`INCIDENT_STORAGE=postgres` es el valor predeterminado. Para demostrar el
+cambio, configurar `INCIDENT_STORAGE=memory` y reiniciar la API.
 
-Los documentos de semana 5 y los primeros incrementos de la bitácora describen
-la estructura histórica. Para las rutas actuales utiliza la vista de módulos.
+Los incidentes e historial de la opción memory son temporales y se pierden
+al reiniciar. Usuarios, credenciales, sesiones y catálogo siguen usando
+PostgreSQL. La selección se realiza en `src/app.ts`, sin cambiar las reglas.
+Para el experimento de seguridad con base real usar `postgres`.
 
-## Documentación adicional
+## Estructura y decisiones
 
-- [`docs/contexto.md`](docs/contexto.md): problema, interesados, alcance y restricciones.
-- [`docs/semana-5.md`](docs/semana-5.md): recorrido de implementación y estrategia de pruebas.
-- [`docs/bitacora.md`](docs/bitacora.md): incrementos, drivers, archivos y pendientes.
-- [`docs/openapi.yaml`](docs/openapi.yaml): contrato de la API.
-- [`docs/github.md`](docs/github.md): publicación y trabajo con el repositorio.
+| Ruta | Contenido |
+|---|---|
+| src/modules/users | Usuarios, sesiones y sus adaptadores |
+| src/modules/catalog | Catálogo y sus adaptadores |
+| src/modules/incidents | Casos de uso, permisos y adaptadores |
+| src/shared | Identidad, errores, prioridades y validación compartida |
+| docs/adr | Decisiones arquitectónicas |
+| docs/add | Registro de iteraciones ADD |
+| docs/views/modulos.md | Vista de módulos actual |
+| docs/seguridad.md | Alcance de autenticación, migración y pruebas |
+| scripts/security-smoke.cjs | Experimento reproducible QA-03 |
 
-## Solución de problemas
+## Variables y datos
 
-| Problema | Causa probable | Solución |
-|---|---|---|
-| `ECONNREFUSED` al iniciar la API | PostgreSQL no está levantado. | `docker compose up -d db` y revisar `docker compose ps`. |
-| Las tablas del SGM no aparecen | El volumen conserva la base anterior. | `docker compose down -v` y `docker compose up -d db`. |
-| Puerto 3000 ocupado | Otro proceso usa el puerto. | Cambiar `PORT` en `.env`. |
-| Puerto 5432 ocupado por el contenedor anterior | La plantilla de reservas dejó `arquitectura-semana5-db` en ejecución. | `docker rm -f arquitectura-semana5-db` y luego `docker compose up -d db`. |
-| `npm ci` falla | `package-lock.json` desactualizado. | Ejecutar `npm install` y volver a `npm ci`. |
-| `403` al actualizar un incidente | El técnico no es el asignado o no coincide la especialidad. | Usar el `assignedSpecialistCode` que devolvió la creación. |
+`.env` está excluido de Git. `.env.example` contiene valores locales de
+muestra. Los scripts y cuentas de demostración utilizan datos sintéticos.
 
 ## Equipo
 

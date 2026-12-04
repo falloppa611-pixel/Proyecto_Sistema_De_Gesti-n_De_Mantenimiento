@@ -1,0 +1,3 @@
+// Synthetic test account credential.
+export const DEMO_PASSWORD = 'SgmDemo!2026';
+export const DEMO_PASSWORD_HASH = 'scrypt$7bf776b19f11365cf14f8f040db74435$b3c3505a5f7567c4e60055c0abd0e0afd0e497746bfa78afacab7ca66b6194d03344840388afef297b6b0cb21b819818f97557dd205a3b4732b4bc8aff61a508';

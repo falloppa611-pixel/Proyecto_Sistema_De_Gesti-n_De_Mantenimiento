@@ -169,9 +169,12 @@ export class PostgresIncidentRepository implements IncidentRepository {
     const params: string[] = [];
     let whereClause = '';
 
-    if (filter) {
-      params.push(filter.specialty, filter.specialistId);
-      whereClause = 'WHERE (c.specialty = $1 OR i.assigned_specialist_id = $2)';
+    if (filter?.reporterId) {
+      params.push(filter.reporterId);
+      whereClause = 'WHERE i.reporter_id = $1';
+    } else if (filter) {
+      params.push(filter.specialty!, filter.specialistId!);
+      whereClause = 'WHERE (c.specialty = $1 AND i.assigned_specialist_id = $2)';
     }
 
     const result = await this.pool.query<IncidentRow>(

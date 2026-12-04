@@ -2,28 +2,24 @@ openapi: 3.0.3
 info:
   title: SGM - Sistema de Gestión de Mantenimiento
   version: 1.0.0
-  description: |
-    Contrato HTTP del Sistema de Gestión de Mantenimiento (SGM).
-    Implementa los casos de uso CU-01 a CU-04: validación de usuarios
-    institucionales, creación de reportes, asignación automática de técnicos
-    y actualización auditada del estado de los incidentes.
+  description: API del SGM con usuarios sintéticos, sesiones Bearer y autorización por identidad.
 servers:
-  - url: http://localhost:3000
-    description: Servidor local de desarrollo
+- url: http://localhost:3000
+  description: Servidor local de desarrollo
 tags:
-  - name: Salud
-    description: Comprobaciones de disponibilidad y publicación del contrato.
-  - name: Autenticación
-    description: Validación de usuarios institucionales (CU-01).
-  - name: Catálogo
-    description: Categorías, subcategorías y especialidades configurables (QA-04).
-  - name: Incidentes
-    description: Creación, consulta, actualización de estado e historial (CU-02 a CU-04).
+- name: Salud
+  description: Comprobaciones de disponibilidad y publicación del contrato.
+- name: Autenticación
+  description: Validación de usuarios institucionales (CU-01).
+- name: Catálogo
+  description: Categorías, subcategorías y especialidades configurables (QA-04).
+- name: Incidentes
+  description: Creación, consulta, actualización de estado e historial (CU-02 a CU-04).
 paths:
   /health:
     get:
       tags:
-        - Salud
+      - Salud
       operationId: healthCheck
       summary: Comprobar que la API responde
       responses:
@@ -34,18 +30,19 @@ paths:
               schema:
                 type: object
                 required:
-                  - status
+                - status
                 properties:
                   status:
                     type: string
                     enum:
-                      - ok
+                    - ok
               example:
                 status: ok
+      security: []
   /openapi.yaml:
     get:
       tags:
-        - Salud
+      - Salud
       operationId: getOpenApiDocument
       summary: Obtener el contrato OpenAPI publicado por la API
       responses:
@@ -57,15 +54,15 @@ paths:
                 type: string
         '500':
           $ref: '#/components/responses/InternalError'
+      security: []
   /api/auth/validate:
     post:
       tags:
-        - Autenticación
+      - Autenticación
       operationId: validateInstitutionalUser
-      summary: Validar un usuario institucional (CU-01)
-      description: |
-        Consulta la base de datos simulada de usuarios. Si el código no existe
-        responde 404; si existe pero el rol no coincide responde 401.
+      summary: Iniciar sesión de un usuario institucional (CU-01)
+      description: Valida código, rol y contraseña. Entrega un token opaco con caducidad de dos horas. Código, rol
+        o contraseña incorrectos responden 401.
       requestBody:
         required: true
         content:
@@ -75,6 +72,7 @@ paths:
             example:
               institutionalCode: EST-001
               role: estudiante
+              password: SgmDemo!2026
       responses:
         '200':
           description: Usuario validado.
@@ -83,31 +81,34 @@ paths:
               schema:
                 type: object
                 required:
-                  - data
+                - data
+                - accessToken
+                - tokenType
+                - expiresAt
                 properties:
                   data:
                     $ref: '#/components/schemas/InstitutionalUser'
-              example:
-                data:
-                  id: 11111111-1111-4111-8111-111111111111
-                  institutionalCode: EST-001
-                  fullName: Ana Torres
-                  role: estudiante
-                  specialty: null
-                  isAvailable: true
-                  createdAt: '2026-01-01T00:00:00.000Z'
+                  accessToken:
+                    type: string
+                    description: 'Enviar como Authorization: Bearer <token>.'
+                  tokenType:
+                    type: string
+                    enum:
+                    - Bearer
+                  expiresAt:
+                    type: string
+                    format: date-time
         '400':
           $ref: '#/components/responses/InvalidInput'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+      security: []
   /api/catalog:
     get:
       tags:
-        - Catálogo
+      - Catálogo
       operationId: listCatalog
       summary: Listar categorías y subcategorías configuradas (QA-04)
       responses:
@@ -118,7 +119,7 @@ paths:
               schema:
                 type: object
                 required:
-                  - data
+                - data
                 properties:
                   data:
                     type: array
@@ -126,37 +127,39 @@ paths:
                       $ref: '#/components/schemas/Category'
               example:
                 data:
-                  - id: 1
-                    name: Electricidad
-                    subcategory: Iluminación
-                    specialty: electricidad
-                    defaultPriority: alta
-                  - id: 3
-                    name: Climatización
-                    subcategory: Aire acondicionado
-                    specialty: climatizacion
-                    defaultPriority: media
+                - id: 1
+                  name: Electricidad
+                  subcategory: Iluminación
+                  specialty: electricidad
+                  defaultPriority: alta
+                - id: 3
+                  name: Climatización
+                  subcategory: Aire acondicionado
+                  specialty: climatizacion
+                  defaultPriority: media
         '500':
           $ref: '#/components/responses/InternalError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/incidents:
     get:
       tags:
-        - Incidentes
+      - Incidentes
       operationId: listIncidents
       summary: Listar incidentes (R-03)
-      description: |
-        Sin parámetros devuelve todos los incidentes. Con specialistCode
-        devuelve solo los incidentes de la especialidad del técnico o los
-        asignados a él.
+      description: El administrador ve todos; el técnico solo los asignados a él y de su especialidad; los demás
+        usuarios ven sus propios reportes. specialistCode no permite suplantar otra identidad.
       parameters:
-        - name: specialistCode
-          in: query
-          required: false
-          description: Código institucional del técnico que consulta.
-          schema:
-            type: string
-            maxLength: 40
-          example: TEC-ELEC-01
+      - name: specialistCode
+        in: query
+        required: false
+        description: Código institucional del técnico que consulta.
+        schema:
+          type: string
+          maxLength: 40
+        example: TEC-ELEC-01
       responses:
         '200':
           description: Incidentes encontrados, ordenados del más reciente al más antiguo.
@@ -165,7 +168,7 @@ paths:
               schema:
                 type: object
                 required:
-                  - data
+                - data
                 properties:
                   data:
                     type: array
@@ -177,16 +180,22 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
     post:
       tags:
-        - Incidentes
+      - Incidentes
       operationId: createIncident
       summary: Crear un reporte y asignar un técnico automáticamente (CU-02 y CU-03)
-      description: |
-        Valida el reportante y la categoría, calcula la prioridad final y busca
+      description: 'Valida el reportante y la categoría, calcula la prioridad final y busca
+
         un técnico disponible de la especialidad. Si no hay técnico disponible,
+
         el incidente queda En espera. La notificación se devuelve dentro de la
+
         respuesta JSON (R-05).
+
+        '
       requestBody:
         required: true
         content:
@@ -234,18 +243,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/incidents/{id}/status:
     patch:
       tags:
-        - Incidentes
+      - Incidentes
       operationId: updateIncidentStatus
       summary: Actualizar el estado de un incidente (CU-04)
-      description: |
-        Solo el técnico asignado y de la especialidad del incidente puede
+      description: 'Solo el técnico asignado y de la especialidad del incidente puede
+
         actualizarlo (R-03 / QA-03). Los estados Pausado y Cancelado exigen
+
         justificación. Toda transición se registra en incident_history.
+
+        '
       parameters:
-        - $ref: '#/components/parameters/IncidentId'
+      - $ref: '#/components/parameters/IncidentId'
       requestBody:
         required: true
         content:
@@ -264,7 +280,7 @@ paths:
               schema:
                 type: object
                 required:
-                  - data
+                - data
                 properties:
                   data:
                     $ref: '#/components/schemas/Incident'
@@ -297,14 +313,16 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /api/incidents/{id}/history:
     get:
       tags:
-        - Incidentes
+      - Incidentes
       operationId: getIncidentHistory
       summary: Consultar el historial de cambios de estado (QA-03)
       parameters:
-        - $ref: '#/components/parameters/IncidentId'
+      - $ref: '#/components/parameters/IncidentId'
       responses:
         '200':
           description: Historial auditable del incidente.
@@ -313,7 +331,7 @@ paths:
               schema:
                 type: object
                 required:
-                  - data
+                - data
                 properties:
                   data:
                     type: array
@@ -321,19 +339,37 @@ paths:
                       $ref: '#/components/schemas/IncidentHistoryEntry'
               example:
                 data:
-                  - id: 1
-                    incidentId: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
-                    changedById: 44444444-4444-4444-8444-444444444444
-                    changedByCode: TEC-ELEC-01
-                    changedByName: Jorge Ramírez
-                    previousStatus: Asignado
-                    newStatus: En proceso
-                    justification: null
-                    changedAt: '2026-01-02T00:00:00.000Z'
+                - id: 1
+                  incidentId: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+                  changedById: 44444444-4444-4444-8444-444444444444
+                  changedByCode: TEC-ELEC-01
+                  changedByName: Jorge Ramírez
+                  previousStatus: Asignado
+                  newStatus: En proceso
+                  justification: null
+                  changedAt: '2026-01-02T00:00:00.000Z'
         '400':
           $ref: '#/components/responses/InvalidInput'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      description: Disponible para el reportante, el técnico asignado de la especialidad correspondiente y el administrador.
+  /api/auth/logout:
+    post:
+      tags:
+      - Autenticación
+      operationId: logout
+      summary: Revocar la sesión actual
+      responses:
+        '204':
+          description: Sesión revocada.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
 components:
@@ -351,47 +387,48 @@ components:
     UserRole:
       type: string
       enum:
-        - estudiante
-        - docente
-        - personal
-        - tecnico
-        - admin
+      - estudiante
+      - docente
+      - personal
+      - tecnico
+      - admin
     Severity:
       type: string
       enum:
-        - baja
-        - media
-        - alta
-        - critica
+      - baja
+      - media
+      - alta
+      - critica
     Priority:
       type: string
       enum:
-        - baja
-        - media
-        - alta
-        - critica
+      - baja
+      - media
+      - alta
+      - critica
     IncidentStatus:
       type: string
       enum:
-        - Asignado
-        - En espera
-        - En proceso
-        - Pausado
-        - Terminado
-        - Cancelado
+      - Asignado
+      - En espera
+      - En proceso
+      - Pausado
+      - Terminado
+      - Cancelado
     UpdatableIncidentStatus:
       type: string
       enum:
-        - En proceso
-        - Pausado
-        - Terminado
-        - Cancelado
+      - En proceso
+      - Pausado
+      - Terminado
+      - Cancelado
     ValidateUserRequest:
       type: object
       additionalProperties: false
       required:
-        - institutionalCode
-        - role
+      - institutionalCode
+      - role
+      - password
       properties:
         institutionalCode:
           type: string
@@ -400,16 +437,22 @@ components:
           example: EST-001
         role:
           $ref: '#/components/schemas/UserRole'
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+          writeOnly: true
+          example: SgmDemo!2026
     InstitutionalUser:
       type: object
       required:
-        - id
-        - institutionalCode
-        - fullName
-        - role
-        - specialty
-        - isAvailable
-        - createdAt
+      - id
+      - institutionalCode
+      - fullName
+      - role
+      - specialty
+      - isAvailable
+      - createdAt
       properties:
         id:
           type: string
@@ -434,11 +477,11 @@ components:
     Category:
       type: object
       required:
-        - id
-        - name
-        - subcategory
-        - specialty
-        - defaultPriority
+      - id
+      - name
+      - subcategory
+      - specialty
+      - defaultPriority
       properties:
         id:
           type: integer
@@ -458,17 +501,18 @@ components:
       type: object
       additionalProperties: false
       required:
-        - reporterCode
-        - location
-        - categoryId
-        - severity
-        - description
+      - location
+      - categoryId
+      - severity
+      - description
       properties:
         reporterCode:
           type: string
           minLength: 1
           maxLength: 40
           example: EST-001
+          description: Opcional. Si se envía, debe coincidir con la identidad de la sesión; otro valor responde
+            403.
         location:
           type: string
           minLength: 1
@@ -488,25 +532,25 @@ components:
     Incident:
       type: object
       required:
-        - id
-        - reporterId
-        - reporterCode
-        - reporterName
-        - location
-        - categoryId
-        - categoryName
-        - categorySubcategory
-        - categorySpecialty
-        - severity
-        - priority
-        - description
-        - status
-        - assignedSpecialistId
-        - assignedSpecialistCode
-        - assignedSpecialistName
-        - notificationMessage
-        - createdAt
-        - updatedAt
+      - id
+      - reporterId
+      - reporterCode
+      - reporterName
+      - location
+      - categoryId
+      - categoryName
+      - categorySubcategory
+      - categorySpecialty
+      - severity
+      - priority
+      - description
+      - status
+      - assignedSpecialistId
+      - assignedSpecialistCode
+      - assignedSpecialistName
+      - notificationMessage
+      - createdAt
+      - updatedAt
       properties:
         id:
           type: string
@@ -566,8 +610,8 @@ components:
     CreateIncidentResponse:
       type: object
       required:
-        - data
-        - notificationMessage
+      - data
+      - notificationMessage
       properties:
         data:
           $ref: '#/components/schemas/Incident'
@@ -578,14 +622,15 @@ components:
       type: object
       additionalProperties: false
       required:
-        - specialistCode
-        - status
+      - status
       properties:
         specialistCode:
           type: string
           minLength: 1
           maxLength: 40
           example: TEC-ELEC-01
+          description: Opcional. Si se envía, debe coincidir con la identidad de la sesión; otro valor responde
+            403.
         status:
           $ref: '#/components/schemas/UpdatableIncidentStatus'
         justification:
@@ -596,15 +641,15 @@ components:
     IncidentHistoryEntry:
       type: object
       required:
-        - id
-        - incidentId
-        - changedById
-        - changedByCode
-        - changedByName
-        - previousStatus
-        - newStatus
-        - justification
-        - changedAt
+      - id
+      - incidentId
+      - changedById
+      - changedByCode
+      - changedByName
+      - previousStatus
+      - newStatus
+      - justification
+      - changedAt
       properties:
         id:
           type: integer
@@ -634,8 +679,8 @@ components:
     ErrorResponse:
       type: object
       required:
-        - error
-        - code
+      - error
+      - code
       properties:
         error:
           type: string
@@ -688,3 +733,10 @@ components:
           example:
             error: Ocurrió un error interno.
             code: INTERNAL_ERROR
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token opaco obtenido al validar código, rol y contraseña.
+security:
+- bearerAuth: []

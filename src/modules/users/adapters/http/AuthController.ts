@@ -1,19 +1,20 @@
-import { NextFunction, Request, Response } from 'express';
-import { ValidateUserService } from '../../application/ValidateUserService';
+import type { NextFunction, Request, Response } from 'express';
+import type { AuthenticationService } from '../../application/AuthenticationService';
 
 export class AuthController {
-  constructor(private readonly validateUser: ValidateUserService) {}
+  constructor(private readonly authentication: AuthenticationService) {}
 
-  validate = async (
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ): Promise<void> => {
+  validate = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
-      const user = await this.validateUser.execute(request.body ?? {});
-      response.status(200).json({ data: user });
-    } catch (error) {
-      next(error);
-    }
+      response.setHeader('Cache-Control', 'no-store');
+      response.status(200).json(await this.authentication.login(request.body ?? {}));
+    } catch (error) { next(error); }
+  };
+
+  logout = async (_request: Request, response: Response, next: NextFunction): Promise<void> => {
+    try {
+      await this.authentication.logout(response.locals.accessToken as string);
+      response.status(204).end();
+    } catch (error) { next(error); }
   };
 }

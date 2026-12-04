@@ -20,7 +20,7 @@ interfaces públicas. La composición puede importar adaptadores concretos.
 
 | Módulo | Responsabilidad | Puerto de persistencia | Adaptadores actuales |
 |---|---|---|---|
-| Usuarios | Validación institucional, roles y especialidades | `UserRepository` | PostgreSQL, HTTP |
+| Usuarios | Identidad, sesiones, auditoría, roles y especialidades | `UserRepository`, puertos de credenciales, sesiones y auditoría | PostgreSQL, scrypt, HTTP |
 | Catálogo | Categorías, subcategorías y prioridad base | `CategoryRepository` | PostgreSQL, HTTP |
 | Incidentes | Registro, asignación, estados e historial | `IncidentRepository` | PostgreSQL, memoria, HTTP |
 
@@ -73,13 +73,16 @@ que la selección de ese adaptador evita consultas a la tabla de incidentes.
 Las pruebas PostgreSQL existentes utilizan un `Pool` simulado; no constituyen
 todavía una prueba de integración contra PostgreSQL real.
 
-## Resultado y límites de este incremento
+## Resultado y límites actuales
 
-- `npm test`: 69 pruebas aprobadas en 13 archivos.
+- `npm test`: 81 pruebas aprobadas en 15 archivos.
 - `npm run build`: compilación correcta.
-- `npm run architecture`: sin violaciones, 37 archivos y 96 dependencias.
+- `npm run architecture`: sin violaciones, 46 archivos y 124 dependencias.
 
-Quedan por implementar la identidad de sesión para permisos, el control de
-concurrencia, la extracción de notificaciones, mensajería, gateway y los
-experimentos de carga y fallos. Este incremento no demuestra todavía las
-metas cuantitativas de los escenarios de calidad.
+El incremento de identidad incorpora sesiones, permisos por usuario y auditoría
+de rechazos. La comprobación de seguridad contra PostgreSQL real se ejecuta
+por separado con `npm run security:e2e`; detalles en `docs/seguridad.md`.
+
+Quedan el control de concurrencia, la extracción de notificaciones, mensajería,
+gateway y los experimentos de carga y fallos. Las pruebas con dobles no
+acreditan por sí solas las metas cuantitativas de los escenarios de calidad.

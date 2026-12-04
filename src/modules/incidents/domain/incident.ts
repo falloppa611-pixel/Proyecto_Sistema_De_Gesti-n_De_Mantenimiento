@@ -116,10 +116,9 @@ export interface IncidentHistoryEntry {
   changedAt: Date;
 }
 
-export interface IncidentListFilter {
-  specialty: string;
-  specialistId: string;
-}
+export type IncidentListFilter =
+  | { specialty: string; specialistId: string; reporterId?: never }
+  | { reporterId: string; specialty?: never; specialistId?: never };
 
 export interface UpdateIncidentStatusRecord {
   incidentId: string;

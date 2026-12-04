@@ -1,14 +1,19 @@
-import express, { Express } from 'express';
+import { DomainError } from './shared/domain/errors';
+import { AuthenticationService } from './modules/users/application/AuthenticationService';
+import { PostgresAuthenticationRepository } from './modules/users/adapters/postgres/PostgresAuthenticationRepository';
+import { ScryptPasswordVerifier } from './modules/users/adapters/crypto/ScryptPasswordVerifier';
+import { requireAuthentication } from './modules/users/adapters/http/requireAuthentication';
+import { AuthorizedIncidentService } from './modules/incidents/application/AuthorizedIncidentService';
+import type { CredentialRepository, SessionRepository, PasswordVerifier, SecurityAuditRepository } from './modules/users';
+import express, { Express, ErrorRequestHandler } from 'express';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Pool } from 'pg';
 import { InMemoryIncidentRepository } from './modules/incidents/adapters/memory/InMemoryIncidentRepository';
 import { CreateIncidentService } from './modules/incidents/application/CreateIncidentService';
-import { GetIncidentHistoryService } from './modules/incidents/application/GetIncidentHistoryService';
 import { ListCatalogService } from './modules/catalog/application/ListCatalogService';
 import { ListIncidentsService } from './modules/incidents/application/ListIncidentsService';
 import { UpdateIncidentStatusService } from './modules/incidents/application/UpdateIncidentStatusService';
-import { ValidateUserService } from './modules/users/application/ValidateUserService';
 import type { CategoryRepository } from './modules/catalog/index';
 import type { IncidentRepository } from './modules/incidents/index';
 import type { UserRepository } from './modules/users/index';
@@ -24,6 +29,10 @@ import { IncidentController } from './modules/incidents/adapters/http/IncidentCo
 import { createIncidentRoutes } from './modules/incidents/adapters/http/incidentRoutes';
 
 export interface AppDependencies {
+  audit: SecurityAuditRepository;
+  credentials: CredentialRepository;
+  sessions: SessionRepository;
+  passwords: PasswordVerifier;
   users: UserRepository;
   categories: CategoryRepository;
   incidents: IncidentRepository;
@@ -36,7 +45,9 @@ export interface AppDependencies {
 export function createAppWithDependencies(dependencies: AppDependencies): Express {
   const app = express();
 
-  const validateUser = new ValidateUserService(dependencies.users);
+  const authentication = new AuthenticationService(dependencies.users, dependencies.credentials,
+    dependencies.sessions, dependencies.passwords);
+  const authenticate = requireAuthentication(authentication);
   const listCatalog = new ListCatalogService(dependencies.categories);
   const createIncident = new CreateIncidentService(
     dependencies.users,
@@ -48,16 +59,13 @@ export function createAppWithDependencies(dependencies: AppDependencies): Expres
     dependencies.users,
     dependencies.incidents,
   );
-  const getIncidentHistory = new GetIncidentHistoryService(dependencies.incidents);
-
-  const authController = new AuthController(validateUser);
-  const catalogController = new CatalogController(listCatalog);
-  const incidentController = new IncidentController(
-    createIncident,
-    listIncidents,
-    updateIncidentStatus,
-    getIncidentHistory,
+  const authorizedIncidents = new AuthorizedIncidentService(
+    dependencies.incidents, createIncident, updateIncidentStatus, listIncidents,
   );
+
+  const authController = new AuthController(authentication);
+  const catalogController = new CatalogController(listCatalog);
+  const incidentController = new IncidentController(authorizedIncidents);
 
   app.use(express.json());
 
@@ -72,10 +80,23 @@ export function createAppWithDependencies(dependencies: AppDependencies): Expres
     }
   });
 
-  app.use('/api', createAuthRoutes(authController));
+  app.use('/api', createAuthRoutes(authController, authenticate));
+  app.use('/api', authenticate);
   app.use('/api', createCatalogRoutes(catalogController));
   app.use('/api', createIncidentRoutes(incidentController));
 
+  const auditDenial: ErrorRequestHandler = (error, request, response, next) => {
+    if (error instanceof DomainError && (error.statusCode === 401 || error.statusCode === 403)) {
+      void dependencies.audit.recordDenial({
+        actorId: response.locals.identity?.id ?? null,
+        method: request.method,
+        path: request.path.slice(0, 256),
+        statusCode: error.statusCode,
+        occurredAt: new Date(),
+      }).then(() => next(error)).catch(next);
+    } else next(error);
+  };
+  app.use(auditDenial);
   app.use(domainErrorHandler);
   app.use(internalErrorHandler);
 
@@ -84,7 +105,12 @@ export function createAppWithDependencies(dependencies: AppDependencies): Expres
 
 export function createApp(pool: Pool, incidentStorage: 'postgres' | 'memory' = 'postgres'): Express {
   const users = new PostgresUserRepository(pool);
+  const authentication = new PostgresAuthenticationRepository(pool);
   return createAppWithDependencies({
+    audit: authentication,
+    credentials: authentication,
+    sessions: authentication,
+    passwords: new ScryptPasswordVerifier(),
     users,
     categories: new PostgresCategoryRepository(pool),
     incidents: incidentStorage === 'memory'

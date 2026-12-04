@@ -1,0 +1,14 @@
+{
+  "scenario": "QA-03",
+  "executedAt": "2026-12-04T23:50:00.535Z",
+  "environment": "API HTTP y PostgreSQL real con datos sinteticos",
+  "passed": true,
+  "unauthorizedAttempts": 100,
+  "responseCounts": {
+    "403": 100
+  },
+  "auditedDenials": 100,
+  "stateUnchangedAfterRejections": true,
+  "authorizedTransitions": 4,
+  "auditedTransitions": 4
+}

@@ -4,7 +4,8 @@ import { UpdateIncidentStatusService } from '../../src/modules/incidents/applica
 import { GetIncidentHistoryService } from '../../src/modules/incidents/application/GetIncidentHistoryService';
 import { InMemoryIncidentRepository } from '../../src/modules/incidents/adapters/memory/InMemoryIncidentRepository';
 import { createApp } from '../../src/app';
-import { InMemoryCategoryRepository, InMemoryUserRepository } from '../helpers/fakes';
+import { InMemoryCategoryRepository, InMemoryUserRepository, testUsers } from '../helpers/fakes';
+import { DEMO_PASSWORD, DEMO_PASSWORD_HASH } from '../helpers/demo-credential';
 import type { Pool } from 'pg';
 import { createServer } from 'node:http';
 
@@ -35,10 +36,23 @@ describe('Substitution of the incident persistence adapter', () => {
 
   it('selects the memory adapter in the composition without querying the incident table', async () => {
     const queries: string[] = [];
+    let session: { token_hash: string; user_id: string; expires_at: Date } | undefined;
+    const user = testUsers[0];
+    const userRow = {
+      id: user.id, institutional_code: user.institutionalCode, full_name: user.fullName,
+      role: user.role, specialty: user.specialty, is_available: user.isAvailable, created_at: user.createdAt,
+    };
     const pool = {
-      query: async (sql: string) => {
+      query: async (sql: string, values: any[]) => {
         queries.push(sql);
-        throw new Error('This request must not access PostgreSQL incident storage');
+        if (sql.includes('SELECT password_hash')) return { rows: [{ password_hash: DEMO_PASSWORD_HASH }] };
+        if (sql.includes('FROM users WHERE')) return { rows: [userRow] };
+        if (sql.includes('INSERT INTO auth_sessions')) {
+          session = { token_hash: values[0], user_id: values[1], expires_at: values[2] };
+          return { rows: [] };
+        }
+        if (sql.includes('FROM auth_sessions')) return { rows: session ? [session] : [] };
+        throw new Error('Unexpected PostgreSQL access in the adapter substitution test');
       },
     } as unknown as Pool;
     const server = createServer(createApp(pool, 'memory'));
@@ -46,10 +60,19 @@ describe('Substitution of the incident persistence adapter', () => {
     try {
       const address = server.address();
       if (!address || typeof address === 'string') throw new Error('Missing test port');
-      const response = await fetch(`http://127.0.0.1:${address.port}/api/incidents`);
+      const baseUrl = `http://127.0.0.1:${address.port}`;
+      const login = await fetch(`${baseUrl}/api/auth/validate`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ institutionalCode: 'EST-001', role: 'estudiante', password: DEMO_PASSWORD }),
+      });
+      expect(login.status).toBe(200);
+      const { accessToken } = await login.json() as { accessToken: string };
+      const response = await fetch(`${baseUrl}/api/incidents`, {
+        headers: { authorization: `Bearer ${accessToken}` },
+      });
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ data: [] });
-      expect(queries).toEqual([]);
+      expect(queries.some((sql) => /\bincidents\b/.test(sql))).toBe(false);
     } finally {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());

@@ -26,8 +26,8 @@ export class InMemoryIncidentRepository implements IncidentRepository {
 
   async findAll(filter?: IncidentListFilter): Promise<Incident[]> {
     return [...this.incidents.values()]
-      .filter((incident) => !filter || incident.categorySpecialty === filter.specialty ||
-        incident.assignedSpecialistId === filter.specialistId)
+      .filter((incident) => !filter || (filter.reporterId ? incident.reporterId === filter.reporterId :
+        incident.categorySpecialty === filter.specialty && incident.assignedSpecialistId === filter.specialistId))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id))
       .map((incident) => structuredClone(incident));
   }

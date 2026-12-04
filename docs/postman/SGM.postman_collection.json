@@ -12,6 +12,22 @@
     {
       "key": "incidentId",
       "value": ""
+    },
+    {
+      "key": "demoPassword",
+      "value": "SgmDemo!2026"
+    },
+    {
+      "key": "studentToken",
+      "value": ""
+    },
+    {
+      "key": "teacherToken",
+      "value": ""
+    },
+    {
+      "key": "technicianToken",
+      "value": ""
     }
   ],
   "item": [
@@ -22,8 +38,15 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/health",
-          "host": ["{{baseUrl}}"],
-          "path": ["health"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
@@ -39,14 +62,35 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"institutionalCode\": \"EST-001\",\n  \"role\": \"estudiante\"\n}"
+          "raw": "{\n  \"institutionalCode\": \"EST-001\",\n  \"role\": \"estudiante\",\n  \"password\": \"{{demoPassword}}\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/auth/validate",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auth", "validate"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "validate"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Inicio de sesión correcto', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('studentToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "03 - Validar docente",
@@ -60,14 +104,77 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"institutionalCode\": \"DOC-001\",\n  \"role\": \"docente\"\n}"
+          "raw": "{\n  \"institutionalCode\": \"DOC-001\",\n  \"role\": \"docente\",\n  \"password\": \"{{demoPassword}}\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/auth/validate",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auth", "validate"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "validate"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Inicio de sesión correcto', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('teacherToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03b - Iniciar sesión del técnico electricista",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "validate"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionalCode\": \"TEC-ELEC-01\",\n  \"role\": \"tecnico\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Inicio de sesión del técnico correcto', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('technicianToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "04 - Catálogo",
@@ -76,8 +183,23 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/catalog",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "catalog"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "catalog"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -111,8 +233,23 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -132,8 +269,23 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -144,8 +296,23 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/incidents",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -156,12 +323,27 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/incidents?specialistCode=TEC-ELEC-01",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents"
+          ],
           "query": [
             {
               "key": "specialistCode",
               "value": "TEC-ELEC-01"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{technicianToken}}",
+              "type": "string"
             }
           ]
         }
@@ -183,8 +365,25 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents", "{{incidentId}}", "status"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents",
+            "{{incidentId}}",
+            "status"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{technicianToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -204,8 +403,25 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents", "{{incidentId}}", "status"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents",
+            "{{incidentId}}",
+            "status"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{technicianToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -216,8 +432,25 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/history",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "incidents", "{{incidentId}}", "history"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "incidents",
+            "{{incidentId}}",
+            "history"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -228,8 +461,15 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/openapi.yaml",
-          "host": ["{{baseUrl}}"],
-          "path": ["openapi.yaml"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "openapi.yaml"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     }

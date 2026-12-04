@@ -129,7 +129,7 @@ describe('PostgresIncidentRepository', () => {
     });
 
     const [sql, params] = query.mock.calls[0];
-    expect(sql).toContain('WHERE (c.specialty = $1 OR i.assigned_specialist_id = $2)');
+    expect(sql).toContain('WHERE (c.specialty = $1 AND i.assigned_specialist_id = $2)');
     expect(params).toEqual(['electricidad', incident.assignedSpecialistId]);
   });
 
@@ -201,5 +201,16 @@ describe('PostgresIncidentRepository', () => {
         changedAt: updatedAt,
       },
     ]);
+  });
+});
+
+
+describe('Filtro privado por reportante', () => {
+  it('consulta solo los incidentes cuyo reportante coincide con la sesión', async () => {
+    const query = vi.fn().mockResolvedValue({ rows: [] });
+    const repository = new PostgresIncidentRepository({ query } as unknown as Pool);
+    expect(await repository.findAll({ reporterId: incident.reporterId })).toEqual([]);
+    expect(query.mock.calls[0][0]).toContain('WHERE i.reporter_id = $1');
+    expect(query.mock.calls[0][1]).toEqual([incident.reporterId]);
   });
 });
