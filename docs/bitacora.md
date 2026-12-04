@@ -257,3 +257,19 @@ Documentación reproducible y ejemplos para la revisión del docente.
 3. Realizar la prueba de usabilidad de QA-05 con usuarios representativos.
 4. Validar el catálogo definitivo y los motivos de pausa/cancelación con el responsable de mantenimiento.
 5. Definir la política de disponibilidad y reasignación de técnicos.
+
+
+## Verificación local — 2026-12-04
+
+- Se instaló y ejecutó el proyecto en una computadora del equipo.
+- Se configuró la conexión local a PostgreSQL mediante Docker,
+  usando el host 127.0.0.1 y el puerto 5433.
+- Se consultaron correctamente las 8 categorías del catálogo.
+- Se validó el usuario de prueba EST-001.
+- Se creó un reporte eléctrico y se asignó a TEC-ELEC-01.
+- Se probaron los estados En proceso, Pausado y Terminado.
+- Se consultó el historial del cambio a En proceso.
+- Se comprobó que un reporte de higiene queda En espera
+  cuando no hay un técnico disponible.
+- npm test: 64 pruebas aprobadas en 11 archivos.
+- npm run build: compilación completada sin errores.
