@@ -220,9 +220,12 @@ Contrato publicado y alineado con la implementación.
 
 Documentación reproducible y ejemplos para la revisión del docente.
 
+### Publicación
+
+- Proyecto publicado en GitHub: rama `main`, commit `58583b5`.
+
 ### Pendientes
 
-- Publicar el incremento en GitHub y registrar commit/etiqueta.
 - Ejecutar las pruebas de carga, estrés y usabilidad pendientes.
 - Validar el catálogo y los flujos con el personal de mantenimiento (F-04).
 
@@ -249,9 +252,8 @@ Documentación reproducible y ejemplos para la revisión del docente.
 
 ## Pendientes generales
 
-1. Publicar el proyecto en el repositorio GitHub del equipo y registrar el commit o etiqueta de entrega.
-2. Ejecutar la prueba de carga de QA-01 y la prueba de estrés de QA-02.
-3. Ejecutar la prueba de seguridad de QA-03 con 100 intentos no autorizados.
-4. Realizar la prueba de usabilidad de QA-05 con usuarios representativos.
-5. Validar el catálogo definitivo y los motivos de pausa/cancelación con el responsable de mantenimiento.
-6. Definir la política de disponibilidad y reasignación de técnicos.
+1. Ejecutar la prueba de carga de QA-01 y la prueba de estrés de QA-02.
+2. Ejecutar la prueba de seguridad de QA-03 con 100 intentos no autorizados.
+3. Realizar la prueba de usabilidad de QA-05 con usuarios representativos.
+4. Validar el catálogo definitivo y los motivos de pausa/cancelación con el responsable de mantenimiento.
+5. Definir la política de disponibilidad y reasignación de técnicos.
