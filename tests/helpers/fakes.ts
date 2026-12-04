@@ -1,16 +1,14 @@
-import { Category } from '../../src/domain/category';
+import { Category } from '../../src/modules/catalog/domain/category';
 import {
   Incident,
   IncidentHistoryEntry,
   IncidentListFilter,
   UpdateIncidentStatusRecord,
-} from '../../src/domain/incident';
-import {
-  CategoryRepository,
-  IncidentRepository,
-  UserRepository,
-} from '../../src/domain/repositories';
-import { InstitutionalUser } from '../../src/domain/user';
+} from '../../src/modules/incidents/domain/incident';
+import type { CategoryRepository } from '../../src/modules/catalog/index';
+import type { IncidentRepository } from '../../src/modules/incidents/index';
+import type { UserRepository } from '../../src/modules/users/index';
+import { InstitutionalUser } from '../../src/modules/users/domain/user';
 
 const baseDate = new Date('2026-01-01T00:00:00.000Z');
 

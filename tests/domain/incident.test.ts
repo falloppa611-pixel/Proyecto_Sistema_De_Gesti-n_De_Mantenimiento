@@ -7,7 +7,7 @@ import {
   isTerminalStatus,
   isUpdatableIncidentStatus,
   requiresJustification,
-} from '../../src/domain/incident';
+} from '../../src/modules/incidents/domain/incident';
 
 describe('Reglas de dominio del incidente', () => {
   it('calcula la prioridad final usando el mayor valor entre gravedad y categoría', () => {

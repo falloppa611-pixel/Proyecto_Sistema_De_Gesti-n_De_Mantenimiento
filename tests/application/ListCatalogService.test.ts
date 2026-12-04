@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ListCatalogService } from '../../src/application/ListCatalogService';
-import { CategoryRepository } from '../../src/domain/repositories';
+import { ListCatalogService } from '../../src/modules/catalog/application/ListCatalogService';
+import type { CategoryRepository } from '../../src/modules/catalog/index';
 import { testCategories } from '../helpers/fakes';
 
 describe('ListCatalogService (QA-04)', () => {

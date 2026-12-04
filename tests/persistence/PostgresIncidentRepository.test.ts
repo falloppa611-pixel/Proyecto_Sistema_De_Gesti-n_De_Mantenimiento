@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { describe, expect, it, vi } from 'vitest';
-import { Incident } from '../../src/domain/incident';
-import { PostgresIncidentRepository } from '../../src/persistence/PostgresIncidentRepository';
+import { Incident } from '../../src/modules/incidents/domain/incident';
+import { PostgresIncidentRepository } from '../../src/modules/incidents/adapters/postgres/PostgresIncidentRepository';
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
 const updatedAt = new Date('2026-01-02T00:00:00.000Z');

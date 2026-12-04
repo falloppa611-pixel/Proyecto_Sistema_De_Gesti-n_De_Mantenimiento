@@ -1,8 +1,8 @@
 # SGM — Sistema de Gestión de Mantenimiento
 
-Monolito en capas para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado con historial auditable.
+Monolito modular para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado con historial auditable.
 
-Proyecto del **Criterio 2 del RdA 1 — Semana 5** de Arquitectura de Software.
+Proyecto de Arquitectura de Software. Base funcional de semana 5 en evolución hacia RdA2 y RdA3.
 
 ## Qué incluye esta versión
 
@@ -15,35 +15,28 @@ Proyecto del **Criterio 2 del RdA 1 — Semana 5** de Arquitectura de Software.
 - Pruebas automatizadas con **Vitest**: dominio, servicios de aplicación, repositorios y flujos HTTP.
 - Bitácora de incrementos y trazabilidad con los drivers del proyecto.
 
-## Arquitectura
+## Arquitectura actual
 
-```text
-Cliente HTTP / Postman
-        │
-        ▼
-src/presentation/   Rutas, controladores y traducción de errores a HTTP
-        │
-        ▼
-src/application/    Casos de uso CU-01 a CU-04 y validaciones de aplicación
-        │
-        ▼
-src/domain/         Entidades, reglas puras, errores y contratos de repositorio
-        ▲
-        │
-src/persistence/    Repositorios PostgreSQL con SQL parametrizado
-        │
-        ▼
-PostgreSQL (Docker)
-```
+La aplicación está organizada en módulos de **usuarios**, **catálogo** e
+**incidentes**. Cada módulo separa dominio, aplicación y adaptadores HTTP y
+PostgreSQL. El dominio define los puertos de repositorio y no importa Express
+ni `pg`. Los imports entre módulos utilizan sus interfaces públicas `index.ts`.
 
-Las dependencias son descendentes: presentación → aplicación → dominio. La persistencia implementa las interfaces de repositorio definidas en el dominio. `src/app.ts` es el punto de composición que conecta las implementaciones concretas.
+| Elemento | Responsabilidad |
+|---|---|
+| `src/modules/users/` | Usuarios institucionales, roles, especialidades y validación. |
+| `src/modules/catalog/` | Categorías y subcategorías de mantenimiento. |
+| `src/modules/incidents/` | Registro, asignación, estados e historial. |
+| `src/shared/domain/` | Errores y vocabulario de prioridad compartidos. |
+| `src/shared/application/` | Validaciones de entrada reutilizables. |
+| `src/shared/adapters/http/` | Traducción de errores a respuestas HTTP. |
+| `src/app.ts` | Composición de dependencias, rutas y adaptadores. |
+| `src/server.ts` | Conexión PostgreSQL y arranque HTTP. |
 
-| Capa | Responsabilidad | No debe contener |
-|---|---|---|
-| `presentation` | Recibir HTTP, llamar a aplicación y responder códigos/JSON. | Reglas de negocio ni SQL. |
-| `application` | Orquestar casos de uso, validar entrada y aplicar reglas de aplicación. | Express ni consultas SQL. |
-| `domain` | Entidades, enums, errores y reglas puras. | Express, `pg` ni detalles de infraestructura. |
-| `persistence` | Consultas SQL parametrizadas y mapeo de filas. | Reglas de negocio. |
+La vista y las reglas de dependencia están en [docs/views/modulos.md](docs/views/modulos.md).
+Notificaciones sigue siendo una confirmación dentro de la respuesta. La extracción
+por eventos del ADR-0003 se implementará en un incremento posterior. Los controles
+de identidad y concurrencia registrados en el diseño siguen pendientes.
 
 ## Stack
 
@@ -104,7 +97,8 @@ DB_PASSWORD=postgres
 
 | Comando | Descripción |
 |---|---|
-| `npm run dev` | Inicia la API con `tsx` y recarga en desarrollo. |
+| `npm run dev` | Inicia la API con `tsx` y ejecuta el servidor de desarrollo. Reinicia el comando después de cambiar código. |
+| `npm run architecture` | Verifica límites de módulos y capas con dependency-cruiser. |
 | `npm run build` | Compila TypeScript en `dist/`. |
 | `npm start` | Ejecuta la versión compilada (`dist/src/server.js`). |
 | `npm test` | Ejecuta todas las pruebas con Vitest. |
@@ -321,6 +315,7 @@ También puedes hacer estas mismas pruebas con Postman siguiendo la sección [Pr
 
 ```powershell
 npm test
+npm run architecture
 npm run build
 ```
 
@@ -354,33 +349,13 @@ Las pruebas HTTP usan repositorios en memoria para ejecutarse sin Docker. La com
 
 ## Estructura del proyecto
 
-```text
-SGM/
-├─ src/
-│  ├─ domain/          Entidades, reglas, errores y contratos de repositorio
-│  ├─ application/     Servicios de casos de uso y validaciones
-│  ├─ persistence/     Repositorios PostgreSQL
-│  ├─ presentation/    Rutas, controladores y manejo de errores HTTP
-│  ├─ app.ts           Composición de dependencias y rutas
-│  └─ server.ts        Arranque del servidor y pool de PostgreSQL
-├─ tests/
-│  ├─ domain/
-│  ├─ application/
-│  ├─ persistence/
-│  ├─ helpers/         Repositorios en memoria para pruebas HTTP
-│  └─ SgmApi.test.ts
-├─ db/init/001_create_sgm.sql
-├─ docs/
-│  ├─ openapi.yaml
-│  ├─ bitacora.md
-│  ├─ contexto.md
-│  ├─ semana-5.md
-│  ├─ github.md
-│  └─ postman/SGM.postman_collection.json
-├─ compose.yaml
-├─ package.json
-└─ tsconfig.json
-```
+El código actual está en `src/modules/` y `src/shared/`. En cada módulo,
+`domain/` contiene entidades y puertos; `application/`, los casos de uso; y
+`adapters/`, las implementaciones HTTP y PostgreSQL. Las pruebas conservan su
+organización por nivel en `tests/` y utilizan las nuevas rutas de importación.
+
+Los documentos de semana 5 y los primeros incrementos de la bitácora describen
+la estructura histórica. Para las rutas actuales utiliza la vista de módulos.
 
 ## Documentación adicional
 

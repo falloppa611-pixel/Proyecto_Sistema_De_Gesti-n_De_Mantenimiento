@@ -55,3 +55,14 @@ el interior de la aplicación.
 
 La implementación y estas verificaciones se realizarán
 en los siguientes incrementos.
+
+## Evidencia del primer incremento
+
+Se reorganizaron usuarios, catálogo e incidentes en `src/modules/`.
+Cada uno dispone de dominio, aplicación y adaptadores, y expone su interfaz
+pública mediante `index.ts`. Notificaciones sigue pendiente de extracción.
+
+Las reglas de dependencia se ejecutan con `npm run architecture` y en CI.
+La sustitución del adaptador de incidentes se demuestra mediante la opción
+`INCIDENT_STORAGE=memory` y las pruebas de `tests/architecture/`.
+La vista de módulos y los límites pendientes están en `docs/views/modulos.md`.

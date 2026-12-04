@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { describe, expect, it, vi } from 'vitest';
-import { PostgresUserRepository } from '../../src/persistence/PostgresUserRepository';
+import { PostgresUserRepository } from '../../src/modules/users/adapters/postgres/PostgresUserRepository';
 
 const row = {
   id: '44444444-4444-4444-8444-444444444444',

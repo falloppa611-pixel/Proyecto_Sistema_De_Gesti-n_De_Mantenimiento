@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { describe, expect, it, vi } from 'vitest';
-import { PostgresCategoryRepository } from '../../src/persistence/PostgresCategoryRepository';
+import { PostgresCategoryRepository } from '../../src/modules/catalog/adapters/postgres/PostgresCategoryRepository';
 
 const row = {
   id: 1,

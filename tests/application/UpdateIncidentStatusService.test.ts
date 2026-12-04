@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { UpdateIncidentStatusService } from '../../src/application/UpdateIncidentStatusService';
-import { Incident } from '../../src/domain/incident';
-import { IncidentRepository, UserRepository } from '../../src/domain/repositories';
+import { UpdateIncidentStatusService } from '../../src/modules/incidents/application/UpdateIncidentStatusService';
+import { Incident } from '../../src/modules/incidents/domain/incident';
+import type { IncidentRepository } from '../../src/modules/incidents/index';
+import type { UserRepository } from '../../src/modules/users/index';
 import { testUsers } from '../helpers/fakes';
 
 const electricista = testUsers.find((user) => user.institutionalCode === 'TEC-ELEC-01')!;

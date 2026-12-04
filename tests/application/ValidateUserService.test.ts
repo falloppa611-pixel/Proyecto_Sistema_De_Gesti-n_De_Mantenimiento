@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ValidateUserService } from '../../src/application/ValidateUserService';
-import { UserRepository } from '../../src/domain/repositories';
-import { InstitutionalUser } from '../../src/domain/user';
+import { ValidateUserService } from '../../src/modules/users/application/ValidateUserService';
+import type { UserRepository } from '../../src/modules/users/index';
+import { InstitutionalUser } from '../../src/modules/users/domain/user';
 
 const student: InstitutionalUser = {
   id: '11111111-1111-4111-8111-111111111111',

@@ -273,3 +273,22 @@ Documentación reproducible y ejemplos para la revisión del docente.
   cuando no hay un técnico disponible.
 - npm test: 64 pruebas aprobadas en 11 archivos.
 - npm run build: compilación completada sin errores.
+
+## Incremento modular — 2026-12-04
+
+- Drivers: QA-04, ADR-0001 y primera iteración ADD.
+- Se organizaron usuarios, catálogo e incidentes con dominio, aplicación
+  y adaptadores; se separaron sus puertos de persistencia.
+- Se actualizaron las importaciones y las pruebas existentes.
+- Se añadieron interfaces públicas y reglas de dependency-cruiser,
+  incluyendo su ejecución en GitHub Actions.
+- Se introdujeron dependencias inválidas en pruebas temporales para
+  comprobar que la verificación de arquitectura las rechaza.
+- Se incorporó un adaptador de incidentes en memoria seleccionable
+  desde la composición, conservando PostgreSQL como valor predeterminado.
+- Se documentó la estructura actual en `docs/views/modulos.md`.
+- Verificación en el entorno de preparación: 69 pruebas aprobadas,
+  compilación correcta y 0 violaciones en 37 archivos y 96 dependencias.
+- Alcance pendiente: identidad de sesión, concurrencia, eventos, servicios
+  distribuidos y experimentos de calidad. Las pruebas de este incremento
+  no acreditan todavía las metas cuantitativas de calidad.

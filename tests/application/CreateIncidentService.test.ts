@@ -1,10 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CreateIncidentService } from '../../src/application/CreateIncidentService';
-import {
-  CategoryRepository,
-  IncidentRepository,
-  UserRepository,
-} from '../../src/domain/repositories';
+import { CreateIncidentService } from '../../src/modules/incidents/application/CreateIncidentService';
+import type { CategoryRepository } from '../../src/modules/catalog/index';
+import type { IncidentRepository } from '../../src/modules/incidents/index';
+import type { UserRepository } from '../../src/modules/users/index';
 import { testCategories, testUsers } from '../helpers/fakes';
 
 const reporter = testUsers.find((user) => user.institutionalCode === 'EST-001')!;

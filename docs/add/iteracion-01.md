@@ -1,7 +1,8 @@
 # ADD — Iteración 01: límites del monolito modular
 
 Fecha: 2026-12-04
-Estado: Diseño registrado; implementación y revisión pendientes.
+Estado: Reorganización y verificaciones estructurales implementadas;
+control de identidad pendiente.
 
 ## 1. Entradas
 
@@ -70,3 +71,23 @@ resolverse y probarse durante la implementación.
 
 Las decisiones están documentadas; los resultados de esta
 iteración se añadirán después de ejecutar las verificaciones.
+
+## 9. Revisión del incremento modular
+
+Se implementaron los módulos usuarios, catálogo e incidentes con dominio,
+aplicación y adaptadores propios. Las dependencias entre módulos utilizan
+interfaces públicas. Notificaciones continúa como confirmación en la respuesta;
+su extracción corresponde al siguiente incremento distribuido.
+
+Se añadió dependency-cruiser y se comprobó que rechaza importaciones de dominio
+a persistencia y accesos a rutas privadas de otro módulo. Se incorporó un
+adaptador alternativo de incidentes en memoria, seleccionable en la composición
+sin modificar las reglas del dominio.
+
+Resultados: 69 pruebas aprobadas, compilación correcta y 0 violaciones de
+arquitectura en 37 archivos y 96 dependencias. La vista actual está en
+`docs/views/modulos.md`.
+
+Permanece abierto el riesgo de identidad descrito en la revisión inicial.
+Los experimentos de rendimiento, concurrencia y fallos no se han ejecutado
+en este incremento.

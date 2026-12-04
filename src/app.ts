@@ -2,23 +2,26 @@ import express, { Express } from 'express';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Pool } from 'pg';
-import { CreateIncidentService } from './application/CreateIncidentService';
-import { GetIncidentHistoryService } from './application/GetIncidentHistoryService';
-import { ListCatalogService } from './application/ListCatalogService';
-import { ListIncidentsService } from './application/ListIncidentsService';
-import { UpdateIncidentStatusService } from './application/UpdateIncidentStatusService';
-import { ValidateUserService } from './application/ValidateUserService';
-import { CategoryRepository, IncidentRepository, UserRepository } from './domain/repositories';
-import { PostgresCategoryRepository } from './persistence/PostgresCategoryRepository';
-import { PostgresIncidentRepository } from './persistence/PostgresIncidentRepository';
-import { PostgresUserRepository } from './persistence/PostgresUserRepository';
-import { AuthController } from './presentation/AuthController';
-import { CatalogController } from './presentation/CatalogController';
-import { createAuthRoutes } from './presentation/authRoutes';
-import { createCatalogRoutes } from './presentation/catalogRoutes';
-import { domainErrorHandler, internalErrorHandler } from './presentation/errorHandler';
-import { IncidentController } from './presentation/IncidentController';
-import { createIncidentRoutes } from './presentation/incidentRoutes';
+import { InMemoryIncidentRepository } from './modules/incidents/adapters/memory/InMemoryIncidentRepository';
+import { CreateIncidentService } from './modules/incidents/application/CreateIncidentService';
+import { GetIncidentHistoryService } from './modules/incidents/application/GetIncidentHistoryService';
+import { ListCatalogService } from './modules/catalog/application/ListCatalogService';
+import { ListIncidentsService } from './modules/incidents/application/ListIncidentsService';
+import { UpdateIncidentStatusService } from './modules/incidents/application/UpdateIncidentStatusService';
+import { ValidateUserService } from './modules/users/application/ValidateUserService';
+import type { CategoryRepository } from './modules/catalog/index';
+import type { IncidentRepository } from './modules/incidents/index';
+import type { UserRepository } from './modules/users/index';
+import { PostgresCategoryRepository } from './modules/catalog/adapters/postgres/PostgresCategoryRepository';
+import { PostgresIncidentRepository } from './modules/incidents/adapters/postgres/PostgresIncidentRepository';
+import { PostgresUserRepository } from './modules/users/adapters/postgres/PostgresUserRepository';
+import { AuthController } from './modules/users/adapters/http/AuthController';
+import { CatalogController } from './modules/catalog/adapters/http/CatalogController';
+import { createAuthRoutes } from './modules/users/adapters/http/authRoutes';
+import { createCatalogRoutes } from './modules/catalog/adapters/http/catalogRoutes';
+import { domainErrorHandler, internalErrorHandler } from './shared/adapters/http/errorHandler';
+import { IncidentController } from './modules/incidents/adapters/http/IncidentController';
+import { createIncidentRoutes } from './modules/incidents/adapters/http/incidentRoutes';
 
 export interface AppDependencies {
   users: UserRepository;
@@ -79,10 +82,13 @@ export function createAppWithDependencies(dependencies: AppDependencies): Expres
   return app;
 }
 
-export function createApp(pool: Pool): Express {
+export function createApp(pool: Pool, incidentStorage: 'postgres' | 'memory' = 'postgres'): Express {
+  const users = new PostgresUserRepository(pool);
   return createAppWithDependencies({
-    users: new PostgresUserRepository(pool),
+    users,
     categories: new PostgresCategoryRepository(pool),
-    incidents: new PostgresIncidentRepository(pool),
+    incidents: incidentStorage === 'memory'
+      ? new InMemoryIncidentRepository(users)
+      : new PostgresIncidentRepository(pool),
   });
 }

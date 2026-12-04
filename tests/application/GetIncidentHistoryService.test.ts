@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GetIncidentHistoryService } from '../../src/application/GetIncidentHistoryService';
-import { Incident, IncidentHistoryEntry } from '../../src/domain/incident';
-import { IncidentRepository } from '../../src/domain/repositories';
+import { GetIncidentHistoryService } from '../../src/modules/incidents/application/GetIncidentHistoryService';
+import { Incident, IncidentHistoryEntry } from '../../src/modules/incidents/domain/incident';
+import type { IncidentRepository } from '../../src/modules/incidents/index';
 import { testUsers } from '../helpers/fakes';
 
 const incident: Incident = {

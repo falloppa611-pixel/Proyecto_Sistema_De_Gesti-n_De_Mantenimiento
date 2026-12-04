@@ -11,7 +11,11 @@ const pool = new Pool({
 });
 
 const port = Number(process.env.PORT ?? 3000);
-const app = createApp(pool);
+const incidentStorage = process.env.INCIDENT_STORAGE ?? 'postgres';
+if (incidentStorage !== 'postgres' && incidentStorage !== 'memory') {
+  throw new Error('INCIDENT_STORAGE debe ser postgres o memory.');
+}
+const app = createApp(pool, incidentStorage);
 const server = app.listen(port, () => {
   console.log(`SGM API disponible en http://localhost:${port}`);
 });

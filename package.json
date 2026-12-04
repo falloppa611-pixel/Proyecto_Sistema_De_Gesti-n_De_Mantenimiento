@@ -2,7 +2,7 @@
   "name": "sgm-sistema-gestion-mantenimiento",
   "version": "1.0.0",
   "private": true,
-  "description": "SGM - Sistema de Gestión de Mantenimiento: monolito en capas con Express, PostgreSQL, OpenAPI y Vitest",
+  "description": "SGM - Monolito modular con puertos, adaptadores y reglas de dependencias",
   "engines": {
     "node": ">=24"
   },
@@ -11,15 +11,18 @@
     "build": "tsc",
     "start": "node dist/src/server.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "architecture": "depcruise --config .dependency-cruiser.cjs src",
+    "architecture:graph": "depcruise --config .dependency-cruiser.cjs --output-type dot src"
   },
   "devDependencies": {
+    "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "dependency-cruiser": "18.9.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vitest": "^2.1.0",
-    "@types/express": "^5.0.0",
-    "@types/pg": "^8.11.0"
+    "vitest": "^2.1.0"
   },
   "dependencies": {
     "dotenv": "^16.4.0",

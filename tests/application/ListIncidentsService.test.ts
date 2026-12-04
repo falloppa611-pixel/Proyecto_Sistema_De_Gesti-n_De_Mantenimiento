@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ListIncidentsService } from '../../src/application/ListIncidentsService';
-import { Incident } from '../../src/domain/incident';
-import { IncidentRepository, UserRepository } from '../../src/domain/repositories';
+import { ListIncidentsService } from '../../src/modules/incidents/application/ListIncidentsService';
+import { Incident } from '../../src/modules/incidents/domain/incident';
+import type { IncidentRepository } from '../../src/modules/incidents/index';
+import type { UserRepository } from '../../src/modules/users/index';
 import { testUsers } from '../helpers/fakes';
 
 const incident: Incident = {
