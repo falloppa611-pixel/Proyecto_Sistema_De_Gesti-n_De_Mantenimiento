@@ -1,0 +1,4 @@
+ Container sgm-performance-stress-baseline-mxawofip-79189c57 Creating 
+ Container sgm-performance-stress-baseline-mxawofip-79189c57 Created 
+{"level":"info","msg":"SGM_MEASUREMENT_START","source":"console","time":"2026-12-05T21:09:43Z"}
+k6 terminó: stress-baseline-mxawofip-79189c57. El informe se evalúa junto con PostgreSQL y los recursos.
