@@ -360,3 +360,17 @@ válidas registradas con usuario y tiempo.
 - Se implementa filtro de avisos por incidente y usuario, con índice compuesto.
 - La comparación antes/después se ejecuta por CI durante quince segundos por
   versión, manteniendo sus limitaciones y sin sobrecargar el equipo local.
+
+
+## Comparación de la mejora conservada — 2026-12-05
+
+- Ejecución GitHub 47573894326, candidata 856b372, tres trabajos aprobados.
+- Misma máquina y generador, 40 usuarios virtuales y 15 segundos por fase;
+  480 reportes aceptados, persistidos y publicados en cada versión.
+- Transferencia por reporte: 59.252,65 a 2.051,18 bytes; reducción 96,54%.
+- En notificaciones, CPU máxima muestreada 33,35% a 29,45% y memoria máxima
+  muestreada 109,80 a 65,54 MiB.
+- El p95 de ciclo aumentó de 608,25 a 644 ms: se conserva este resultado y
+  no se afirma mejora uniforme de latencia ni revalidación de diez minutos.
+- Se incorporan los archivos originales y su procedencia a
+  reports/performance/comparison-ci-2026-12-05 para conservar la evidencia.

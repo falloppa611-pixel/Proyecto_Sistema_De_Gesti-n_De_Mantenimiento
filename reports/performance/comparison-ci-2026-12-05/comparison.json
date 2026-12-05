@@ -1,0 +1,139 @@
+{
+  "executedAt": "2026-12-05T21:57:23.044Z",
+  "scenario": "Comparación corta de la consulta de avisos",
+  "passed": true,
+  "checks": {
+    "bothMeasurementsPassed": true,
+    "sameWorkload": true,
+    "sameMachine": true,
+    "sameTool": true,
+    "differentVersions": true,
+    "measuredAmountsPresent": true,
+    "lessReceivedDataPerReport": true
+  },
+  "scope": "Dos ejecuciones cortas; no sustituyen ni repiten QA-01 y QA-02 completos",
+  "before": {
+    "runId": "load-before-mxaycm15-f2fb0099",
+    "gitCommit": "76cd87c8306fc751e190174761722bc17036039f",
+    "results": {
+      "attempted": 480,
+      "accepted": 480,
+      "persisted": 480,
+      "inWaiting": 0,
+      "published": 480,
+      "httpP95Ms": 232,
+      "httpP99Ms": 265.21,
+      "endToEndP95Ms": 608.2499999999998,
+      "endToEndP99Ms": 671.05,
+      "reportErrorRate": 0,
+      "endToEndErrorRate": 0,
+      "droppedIterations": 0,
+      "receivedBytes": 28441273,
+      "sampledAvailability": 1,
+      "recoveryAfterBurstMs": null
+    },
+    "datasetBefore": {
+      "incidents": "0",
+      "outbox": "0",
+      "pending": "0"
+    },
+    "resourcePeaks": {
+      "sgm-core-1": {
+        "cpuPercent": 43.6,
+        "memoryMiB": 54.57
+      },
+      "sgm-db": {
+        "cpuPercent": 19.31,
+        "memoryMiB": 52.38
+      },
+      "sgm-gateway-1": {
+        "cpuPercent": 4.19,
+        "memoryMiB": 5.81
+      },
+      "sgm-notifications-1": {
+        "cpuPercent": 33.35,
+        "memoryMiB": 109.8
+      },
+      "sgm-notifications-db-1": {
+        "cpuPercent": 8.49,
+        "memoryMiB": 39.52
+      },
+      "sgm-publisher-1": {
+        "cpuPercent": 6.95,
+        "memoryMiB": 19.48
+      },
+      "sgm-rabbitmq-1": {
+        "cpuPercent": 4.58,
+        "memoryMiB": 109.6
+      }
+    }
+  },
+  "after": {
+    "runId": "load-after-mxaydhew-9d6310fc",
+    "gitCommit": "856b372e9b218087f7e6af46dfe68bff04a79899",
+    "results": {
+      "attempted": 480,
+      "accepted": 480,
+      "persisted": 480,
+      "inWaiting": 0,
+      "published": 480,
+      "httpP95Ms": 238.04999999999995,
+      "httpP99Ms": 261.21,
+      "endToEndP95Ms": 644,
+      "endToEndP99Ms": 689.21,
+      "reportErrorRate": 0,
+      "endToEndErrorRate": 0,
+      "droppedIterations": 0,
+      "receivedBytes": 984565,
+      "sampledAvailability": 1,
+      "recoveryAfterBurstMs": null
+    },
+    "datasetBefore": {
+      "incidents": "480",
+      "outbox": "480",
+      "pending": "0"
+    },
+    "resourcePeaks": {
+      "sgm-core-1": {
+        "cpuPercent": 19.75,
+        "memoryMiB": 53.99
+      },
+      "sgm-db": {
+        "cpuPercent": 22.43,
+        "memoryMiB": 47.01
+      },
+      "sgm-gateway-1": {
+        "cpuPercent": 3.77,
+        "memoryMiB": 5.91
+      },
+      "sgm-notifications-1": {
+        "cpuPercent": 29.45,
+        "memoryMiB": 65.54
+      },
+      "sgm-notifications-db-1": {
+        "cpuPercent": 8.58,
+        "memoryMiB": 40
+      },
+      "sgm-publisher-1": {
+        "cpuPercent": 6.36,
+        "memoryMiB": 20.82
+      },
+      "sgm-rabbitmq-1": {
+        "cpuPercent": 4.99,
+        "memoryMiB": 107.6
+      }
+    }
+  },
+  "receivedBytesPerAcceptedReport": {
+    "before": 59252.652083333334,
+    "after": 2051.1770833333335,
+    "reductionPercent": 96.53825270057357
+  },
+  "limitations": [
+    "Una ejecución corta por versión; no prueba significancia estadística ni el cumplimiento de diez minutos con la versión nueva.",
+    "Los incidentes y avisos aumentan entre ejecuciones y no se elimina información para igualar el volumen.",
+    "No se iguala la caché del sistema operativo entre ejecuciones; la comparación corta conserva esta limitación.",
+    "Los bytes incluyen el tráfico de k6 de inicio de sesión, registro, sondeo de avisos y cierre; se normalizan por reportes aceptados.",
+    "CPU y memoria son máximos de muestras y no garantizan el mismo orden de mejora que la transferencia."
+  ]
+}

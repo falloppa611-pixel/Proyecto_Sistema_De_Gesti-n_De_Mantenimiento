@@ -1,0 +1,111 @@
+{
+  "runId": "load-before-mxaycm15-f2fb0099",
+  "label": "before",
+  "plan": {
+    "mode": "load",
+    "smoke": true,
+    "virtualUsers": 40,
+    "injectionSeconds": 15,
+    "observationSeconds": 15,
+    "expectedReports": null,
+    "contentionAtSeconds": [],
+    "contentionHoldSeconds": 0
+  },
+  "executedAt": "2026-12-05T21:56:24.330Z",
+  "ci": true,
+  "passed": true,
+  "qualifiesAsFullScenario": false,
+  "tool": "grafana/k6:1.5.0",
+  "machine": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.22.3",
+    "logicalCpus": 4,
+    "cpuModel": "AMD EPYC 7763 64-Core Processor",
+    "hostMemoryGiB": 15.61,
+    "dockerCpus": 4,
+    "dockerMemoryGiB": 15.61,
+    "dockerOs": "linux"
+  },
+  "category": {
+    "id": 1,
+    "specialty": "electricidad"
+  },
+  "gitCommit": "76cd87c8306fc751e190174761722bc17036039f",
+  "gitTrackedChanges": false,
+  "datasetBefore": {
+    "incidents": "0",
+    "outbox": "0",
+    "pending": "0"
+  },
+  "deployedImages": [
+    "/sgm-core-1 sha256:640b749b113136ac769564c4f01d95b38435659ee34c1c15ad2b950f556e4908",
+    "/sgm-db sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+    "/sgm-gateway-1 sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a",
+    "/sgm-notifications-1 sha256:649a9274f41ab39a3ffba413a652a62d026ecddaf2fbfaad5d01ef5696937fd8",
+    "/sgm-notifications-db-1 sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+    "/sgm-publisher-1 sha256:152a98815561207204d305b10c574b2d2b23d002180a23b50d882e7881c53247",
+    "/sgm-rabbitmq-1 sha256:74a59d9520d8b80f11871ba942e8a63645050b6500b5b74c22475c91ac4ad089"
+  ],
+  "measurementStartedAt": "2026-12-05T21:56:27.074Z",
+  "observedSeconds": 15,
+  "k6ExitCode": 0,
+  "results": {
+    "attempted": 480,
+    "accepted": 480,
+    "persisted": 480,
+    "inWaiting": 0,
+    "published": 480,
+    "httpP95Ms": 232,
+    "httpP99Ms": 265.21,
+    "endToEndP95Ms": 608.2499999999998,
+    "endToEndP99Ms": 671.05,
+    "reportErrorRate": 0,
+    "endToEndErrorRate": 0,
+    "droppedIterations": 0,
+    "receivedBytes": 28441273,
+    "sampledAvailability": 1,
+    "recoveryAfterBurstMs": null
+  },
+  "checks": {
+    "k6Successful": true,
+    "metricsPresent": true,
+    "thresholdsPassed": true,
+    "acknowledgedReportsPersisted": true,
+    "acceptedEventsPublished": true,
+    "resourcesSampled": true,
+    "observationCompleted": true
+  },
+  "resourceSamples": 3,
+  "resourcePeaks": {
+    "sgm-core-1": {
+      "cpuPercent": 43.6,
+      "memoryMiB": 54.57
+    },
+    "sgm-db": {
+      "cpuPercent": 19.31,
+      "memoryMiB": 52.38
+    },
+    "sgm-gateway-1": {
+      "cpuPercent": 4.19,
+      "memoryMiB": 5.81
+    },
+    "sgm-notifications-1": {
+      "cpuPercent": 33.35,
+      "memoryMiB": 109.8
+    },
+    "sgm-notifications-db-1": {
+      "cpuPercent": 8.49,
+      "memoryMiB": 39.52
+    },
+    "sgm-publisher-1": {
+      "cpuPercent": 6.95,
+      "memoryMiB": 19.48
+    },
+    "sgm-rabbitmq-1": {
+      "cpuPercent": 4.58,
+      "memoryMiB": 109.6
+    }
+  },
+  "warnings": []
+}

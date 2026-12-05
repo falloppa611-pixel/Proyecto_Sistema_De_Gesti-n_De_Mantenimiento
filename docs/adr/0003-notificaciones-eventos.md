@@ -116,3 +116,9 @@ y se añade un índice por destinatario, incidente y orden temporal. El costo
 es mantener otro índice en cada escritura y almacenamiento adicional. La
 hipótesis de menor transferencia se verifica en el trabajo comparacion de CI;
 los tiempos de diez minutos de la versión nueva no se presuponen aprobados.
+
+
+La comparación corta aprobada de la candidata 856b372 observó 96,54% menos
+bytes por reporte aceptado. El p95 de ciclo aumentó de 608,25 a 644 ms. Se
+acepta el menor costo de transferencia sin afirmar una aceleración uniforme;
+la evidencia y las limitaciones están en docs/evaluacion.md.

@@ -249,7 +249,11 @@ El trabajo comparacion de GitHub Actions ejecuta dos mediciones de quince
 segundos, antes y después del filtro por incidente, en el mismo servidor.
 No requiere mantener Docker activo en la computadora del equipo. El artefacto
 comparacion-rendimiento contiene comparison.json, comparison.md y las medidas.
-Consulta [la evaluación y sus límites](docs/evaluacion.md).
+Consulta [la evaluación y sus límites](docs/evaluacion.md). La comparación
+aprobada del 5 de diciembre está conservada en
+[el informe original](reports/performance/comparison-ci-2026-12-05/comparison.md):
+96,54% menos bytes recibidos por reporte. Las latencias no mejoraron de forma
+uniforme; sus valores y las limitaciones están documentados.
 
 ## Sustitución de adaptador
 

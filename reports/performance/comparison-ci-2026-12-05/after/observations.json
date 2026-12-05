@@ -1,0 +1,203 @@
+{
+  "probes": [
+    {
+      "elapsedMs": 6,
+      "durationMs": 245,
+      "ok": true
+    },
+    {
+      "elapsedMs": 1000,
+      "durationMs": 7,
+      "ok": true
+    },
+    {
+      "elapsedMs": 2001,
+      "durationMs": 10,
+      "ok": true
+    },
+    {
+      "elapsedMs": 3001,
+      "durationMs": 13,
+      "ok": true
+    },
+    {
+      "elapsedMs": 4001,
+      "durationMs": 5,
+      "ok": true
+    },
+    {
+      "elapsedMs": 5004,
+      "durationMs": 6,
+      "ok": true
+    },
+    {
+      "elapsedMs": 6001,
+      "durationMs": 5,
+      "ok": true
+    },
+    {
+      "elapsedMs": 7001,
+      "durationMs": 7,
+      "ok": true
+    },
+    {
+      "elapsedMs": 8000,
+      "durationMs": 4,
+      "ok": true
+    },
+    {
+      "elapsedMs": 9001,
+      "durationMs": 9,
+      "ok": true
+    },
+    {
+      "elapsedMs": 10000,
+      "durationMs": 6,
+      "ok": true
+    },
+    {
+      "elapsedMs": 11001,
+      "durationMs": 5,
+      "ok": true
+    },
+    {
+      "elapsedMs": 12000,
+      "durationMs": 6,
+      "ok": true
+    },
+    {
+      "elapsedMs": 13001,
+      "durationMs": 5,
+      "ok": true
+    },
+    {
+      "elapsedMs": 14000,
+      "durationMs": 4,
+      "ok": true
+    }
+  ],
+  "resources": [
+    {
+      "elapsedMs": 1,
+      "containers": [
+        {
+          "name": "sgm-core-1",
+          "cpuPercent": 19.75,
+          "memoryBytes": 31771852.8
+        },
+        {
+          "name": "sgm-db",
+          "cpuPercent": 22.43,
+          "memoryBytes": 48737812.48
+        },
+        {
+          "name": "sgm-gateway-1",
+          "cpuPercent": 3.38,
+          "memoryBytes": 5881462.784
+        },
+        {
+          "name": "sgm-notifications-1",
+          "cpuPercent": 19.7,
+          "memoryBytes": 44690309.12
+        },
+        {
+          "name": "sgm-notifications-db-1",
+          "cpuPercent": 8.58,
+          "memoryBytes": 40747663.36
+        },
+        {
+          "name": "sgm-publisher-1",
+          "cpuPercent": 6.36,
+          "memoryBytes": 18004049.92
+        },
+        {
+          "name": "sgm-rabbitmq-1",
+          "cpuPercent": 4.31,
+          "memoryBytes": 112826777.6
+        }
+      ]
+    },
+    {
+      "elapsedMs": 5001,
+      "containers": [
+        {
+          "name": "sgm-core-1",
+          "cpuPercent": 13.74,
+          "memoryBytes": 39971717.12
+        },
+        {
+          "name": "sgm-db",
+          "cpuPercent": 16.86,
+          "memoryBytes": 49293557.76
+        },
+        {
+          "name": "sgm-gateway-1",
+          "cpuPercent": 3.77,
+          "memoryBytes": 6192889.856
+        },
+        {
+          "name": "sgm-notifications-1",
+          "cpuPercent": 29.45,
+          "memoryBytes": 62149099.52
+        },
+        {
+          "name": "sgm-notifications-db-1",
+          "cpuPercent": 4.03,
+          "memoryBytes": 41943040
+        },
+        {
+          "name": "sgm-publisher-1",
+          "cpuPercent": 3.56,
+          "memoryBytes": 19692257.28
+        },
+        {
+          "name": "sgm-rabbitmq-1",
+          "cpuPercent": 4.99,
+          "memoryBytes": 100642324.48
+        }
+      ]
+    },
+    {
+      "elapsedMs": 10002,
+      "containers": [
+        {
+          "name": "sgm-core-1",
+          "cpuPercent": 14.71,
+          "memoryBytes": 56612618.24
+        },
+        {
+          "name": "sgm-db",
+          "cpuPercent": 15.33,
+          "memoryBytes": 48370810.88
+        },
+        {
+          "name": "sgm-gateway-1",
+          "cpuPercent": 2.78,
+          "memoryBytes": 5713690.624
+        },
+        {
+          "name": "sgm-notifications-1",
+          "cpuPercent": 8.74,
+          "memoryBytes": 68723671.04
+        },
+        {
+          "name": "sgm-notifications-db-1",
+          "cpuPercent": 2.93,
+          "memoryBytes": 30282874.88
+        },
+        {
+          "name": "sgm-publisher-1",
+          "cpuPercent": 2.51,
+          "memoryBytes": 21831352.32
+        },
+        {
+          "name": "sgm-rabbitmq-1",
+          "cpuPercent": 4.66,
+          "memoryBytes": 97433681.92
+        }
+      ]
+    }
+  ],
+  "contentions": [],
+  "warnings": []
+}

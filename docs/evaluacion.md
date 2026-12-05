@@ -65,11 +65,41 @@ reales. Su criterio principal es menor número de bytes recibidos por reporte
 aceptado, manteniendo las verificaciones de cada medición. También registra
 latencias, errores, CPU/memoria y disponibilidad observada de ambas fases.
 
-No se escriben porcentajes de mejora antes de ejecutar el trabajo. Una vez
-terminado, guardar el artefacto comparacion-rendimiento junto a la entrega.
-El resumen del trabajo presenta los resultados, incluso si no alcanza la
-mejora o empeora alguna latencia. La automatización falla si no observa la
-reducción de transferencia que se plantea como hipótesis.
+La ejecución [47573894326](https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento/actions/runs/47573894326)
+terminó aprobada el 5 de diciembre de 2026. Los informes y muestras originales se
+conservan en [reports/performance/comparison-ci-2026-12-05](../reports/performance/comparison-ci-2026-12-05/),
+con los informes, métricas de k6, observaciones y procedencia.
+La versión candidata medida fue 856b372.
+
+| Medida corta en el mismo servidor de GitHub | Antes | Después |
+|---|---:|---:|
+| Usuarios virtuales / duración por fase | 40 / 15 s | 40 / 15 s |
+| Reportes aceptados, persistidos y publicados | 480 | 480 |
+| Bytes recibidos por reporte aceptado | 59.252,65 | 2.051,18 |
+| p95 registro HTTP | 232 ms | 238,05 ms |
+| p99 registro HTTP | 265,21 ms | 261,21 ms |
+| p95 hasta leer el aviso | 608,25 ms | 644 ms |
+| p99 hasta leer el aviso | 671,05 ms | 689,21 ms |
+| Errores de registro y ciclo completo | 0% | 0% |
+| Disponibilidad observada | 100% | 100% |
+| Pico de CPU del servicio de notificaciones | 33,35% | 29,45% |
+| Pico de memoria del servicio de notificaciones | 109,80 MiB | 65,54 MiB |
+
+El objetivo de menor transferencia se observó: **96,54% menos bytes por
+reporte aceptado**. La memoria máxima muestreada del servicio de avisos
+bajó aproximadamente 40,31%; no es una garantía de ahorro para toda carga.
+
+No todas las latencias mejoraron: el p95 del ciclo completo aumentó de
+608,25 a 644 ms y el p99 de 671,05 a 689,21 ms. Los dos casos permanecieron
+por debajo de los límites en esta comparación corta. El p99 del registro
+HTTP disminuyó ligeramente; el p95 aumentó. La conclusión respaldada es
+menor transferencia y menores picos observados en el servicio de avisos,
+no una mejora uniforme de todos los tiempos.
+
+La fase anterior comenzó con cero incidentes y la siguiente con 480; no se
+borraron los registros entre fases. La máquina y el generador se mantuvieron,
+pero no se igualaron volumen de datos ni cachés. Las medidas de GitHub no
+se comparan directamente con las cifras de Windows de las pruebas largas.
 
 La comparación corta documenta una nueva medición de la mejora dentro de
 un alcance exploratorio declarado. No sustituye los escenarios completos de
@@ -85,7 +115,8 @@ experimento, no garantías de producción.
 - Mensajería e idempotencia: reports/services.json y contrato v1.
 - Fallos controlados: reports/recovery.json y protocolo de recuperación.
 - Carga, estrés y recursos: informes completos en reports/performance.
-- Mejora y nueva medición: resumen y artefacto comparacion-rendimiento de CI.
+- Mejora y nueva medición: reports/performance/comparison-ci-2026-12-05,
+  conservado desde el artefacto comparacion-rendimiento de la ejecución indicada.
 
 Los escenarios con personas, decisiones reales del personal de mantenimiento
 y despliegue institucional no se consideran acreditados mediante estas

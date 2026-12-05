@@ -185,3 +185,10 @@ sus muestras, comparison.json y comparison.md durante 14 días. Guardar una
 copia junto a la entrega para conservar la comparación después de ese plazo.
 La computadora del usuario solo aplica y sube el código; la carga se genera
 en el servidor de GitHub, sin abrir Docker Desktop localmente.
+
+
+La ejecución aprobada 47573894326 ya está conservada de forma permanente en
+reports/performance/comparison-ci-2026-12-05. Incluye las medidas de las dos
+fases y comparison.json/comparison.md sin reescribir los archivos originales.
+provenance.json registra la ejecución, el artefacto y el hash del ZIP recibido.
+Su conclusión y sus límites se desarrollan en docs/evaluacion.md.

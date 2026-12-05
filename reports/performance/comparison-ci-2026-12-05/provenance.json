@@ -1,0 +1,21 @@
+{
+  "sourceRun": "https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento/actions/runs/47573894326",
+  "artifactName": "comparacion-rendimiento",
+  "artifactId": 15954978836,
+  "candidateCommit": "856b372e9b218087f7e6af46dfe68bff04a79899",
+  "archiveSha256": "3c08fde380b8cd7f884a3dc87a397262eb02d317853cf08f50c888d41b419db4",
+  "comparisonExecutedAt": "2026-12-05T21:57:23.044Z",
+  "note": "Comparison and JSON phase evidence copied without rewriting their contents from the downloaded GitHub artifact; transient container-start logs are not included.",
+  "githubArtifactDigest": "sha256:3c08fde380b8cd7f884a3dc87a397262eb02d317853cf08f50c888d41b419db4",
+  "archiveDigestVerifiedAgainstGitHub": true,
+  "filesSha256": {
+    "after/k6-summary.json": "34016fd4b6c348d3ca2bf3b94e71f9096ca58fc77151318276aeedc7556a0a13",
+    "after/observations.json": "c42ed62a3f66fa0e23340b5e85d1f250b904ec33c94a51807a75aaa01c75d50a",
+    "after/report.json": "d615cdebc690a3e120ea6218c7dd7195c034529f34ff75bbddc17b7efd56cf7f",
+    "before/k6-summary.json": "44d4d5cf3f80676ab71a380c59edb8edb3ce6fa21f2ecc58eb60ac84420dea59",
+    "before/observations.json": "d925218d1376f48684ea109cab8621fca607abc5a43b8d0fd6ad9db8fbfeb584",
+    "before/report.json": "3c43ccf25d035161f2bbe8a3b3babb2607d8a57af68d6359f799191c4a11a4b0",
+    "comparison.json": "c9b6e4519e7cc16c8a2ae48ed02df371579824160df90d7818ac03188e2c7095",
+    "comparison.md": "12552c0daea21f78887e4ee8413f24a5856e00c5db7fab6400ed972abbbbe148"
+  }
+}
