@@ -1,0 +1,40 @@
+{
+  "scenario": "Recuperación de mensajería y consumidor",
+  "executedAt": "2026-12-05T01:32:52.910Z",
+  "platform": "win32",
+  "ci": false,
+  "passed": true,
+  "scenarios": [
+    {
+      "target": "rabbitmq",
+      "incidentIds": [
+        "c8e543f4-e1f2-4fe4-a5b0-7434891b4cc2",
+        "5a3fbc92-e62c-465d-b057-6ed4d6203db7"
+      ],
+      "reportsAcceptedDuringOutage": 2,
+      "reportsPersisted": 2,
+      "notificationsRecovered": 2,
+      "recoveryMs": 6163,
+      "recoveryLimitMs": 30000,
+      "withinRecoveryTarget": true
+    },
+    {
+      "target": "notifications",
+      "incidentIds": [
+        "13b9682c-2c3c-4416-b6e2-79686e92cb45",
+        "77c8ee9f-72f9-40ab-ae40-e9931f7f49cd"
+      ],
+      "reportsAcceptedDuringOutage": 2,
+      "reportsPersisted": 2,
+      "notificationsRecovered": 2,
+      "recoveryMs": 2092,
+      "recoveryLimitMs": 30000,
+      "withinRecoveryTarget": true
+    }
+  ],
+  "faultMode": "Parada controlada de un contenedor a la vez",
+  "reportsAcceptedDuringOutages": 4,
+  "reportsLost": 0,
+  "duplicateNotifications": 0,
+  "withinRecoveryTarget": true
+}

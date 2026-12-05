@@ -18,7 +18,8 @@
     "concurrency:e2e": "tsx scripts/concurrency-smoke.ts",
     "worker": "tsx src/workers/outbox-publisher.ts",
     "notifications": "tsx services/notifications/server.ts",
-    "services:e2e": "tsx scripts/services-smoke.ts"
+    "services:e2e": "tsx scripts/services-smoke.ts",
+    "recovery:e2e": "tsx scripts/recovery-smoke.ts"
   },
   "devDependencies": {
     "@types/amqplib": "0.10.8",

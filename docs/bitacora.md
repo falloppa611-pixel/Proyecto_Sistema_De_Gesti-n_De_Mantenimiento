@@ -338,3 +338,13 @@ válidas registradas con usuario y tiempo.
   genera reports/concurrency.json; todavía no se registra un resultado.
 - Quedan publicación RabbitMQ, consumidor idempotente, gateway y evaluación
   de carga/fallos. Los eventos pendientes no equivalen aún a entrega procesada.
+# Incremento: protocolo de recuperación de servicios
+
+- La integración distribuida del commit 5cc23a6 pasó los trabajos verificar
+  e integracion de GitHub Actions; la captura compartida muestra 114 pruebas.
+- La ejecución local reports/services.json del 2026-12-05T01:22:43.060Z
+  confirma tres entregas del mismo evento y una sola notificación.
+- Se añade recovery:e2e para comprobar aceptación durante interrupciones,
+  almacenamiento pendiente, entrega posterior y tiempos de recuperación.
+- Se conservan los resultados reales de carga, estrés y recuperación como
+  mediciones separadas. Este incremento no añade resultados ficticios.

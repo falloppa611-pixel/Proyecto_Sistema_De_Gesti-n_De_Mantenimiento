@@ -101,3 +101,7 @@ UPSERT incrementa el contador de entregas sin duplicar el efecto ni cambiar
 su destinatario. El ACK se envía después de completar esta escritura.
 El despliegue y las comprobaciones reproducibles están en docs/views/distribucion.md.
 Los tiempos de recuperación y la carga todavía requieren medición real.
+
+El protocolo automatizado de interrupciones controladas está en
+docs/recuperacion.md y se ejecuta con npm run recovery:e2e. Sus resultados
+se registran al ejecutarlo; no reemplaza la prueba formal de estrés QA-02.

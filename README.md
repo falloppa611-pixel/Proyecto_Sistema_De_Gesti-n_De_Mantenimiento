@@ -211,6 +211,24 @@ El publicador entrega los eventos del outbox con confirmación del broker.
 rechazo de una versión desconocida contra los componentes reales. Consulta
 [el protocolo y la vista distribuida](docs/views/distribucion.md).
 
+## Recuperación de mensajería y consumidor
+
+Con el despliegue completo activo y sin otras pruebas en paralelo:
+
+```powershell
+npm run recovery:e2e
+```
+
+El experimento detiene temporalmente RabbitMQ y después notificaciones, uno
+por vez. Crea dos reportes durante cada interrupción, verifica el outbox o
+la cola, reinicia el componente y mide hasta recuperar los avisos y confirmar
+las publicaciones. Conserva los datos y restaura el componente al terminar,
+también cuando detecta un error. Genera `reports/recovery.json` con tiempos
+medidos y falla si hay pérdida, duplicados o si supera 30 segundos.
+
+Es una prueba acotada de fallos de mensajería; no equivale al escenario de
+estrés QA-02 de 15 minutos. Ver [alcance y protocolo](docs/recuperacion.md).
+
 ## Sustitución de adaptador
 
 `INCIDENT_STORAGE=postgres` es el valor predeterminado. Para demostrar el
