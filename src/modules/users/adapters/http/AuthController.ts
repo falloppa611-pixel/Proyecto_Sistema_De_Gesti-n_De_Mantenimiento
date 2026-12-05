@@ -11,6 +11,10 @@ export class AuthController {
     } catch (error) { next(error); }
   };
 
+  me = (_request: Request, response: Response): void => {
+    response.json({ data: response.locals.identity });
+  };
+
   logout = async (_request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
       await this.authentication.logout(response.locals.accessToken as string);

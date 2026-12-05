@@ -2,16 +2,31 @@ const modules = ['users', 'catalog', 'incidents'];
 
 module.exports = {
   forbidden: [
+    { name: 'notifications-without-core-business', severity: 'error',
+      from: { path: '^services/notifications/' }, to: { path: '^src/modules/' } },
+    { name: 'core-without-notifications-implementation', severity: 'error',
+      from: { path: '^src/' }, to: { path: '^services/notifications/' } },
+    { name: 'notification-domain-only-domain', severity: 'error',
+      from: { path: '^services/notifications/domain/' },
+      to: { path: '^(src|services)/', pathNot: '^(src/shared/domain/|services/notifications/domain/)' } },
+    { name: 'notification-domain-without-packages', severity: 'error',
+      from: { path: '^services/notifications/domain/' },
+      to: { dependencyTypes: ['npm', 'npm-dev', 'npm-optional', 'core'] } },
+    { name: 'notification-application-without-adapters', severity: 'error',
+      from: { path: '^services/notifications/application/' }, to: { path: '/adapters/' } },
+    { name: 'notification-application-without-frameworks', severity: 'error',
+      from: { path: '^services/notifications/application/' },
+      to: { dependencyTypes: ['npm', 'npm-dev', 'npm-optional'] } },
     {
       name: 'no-unresolved-imports',
       severity: 'error',
-      from: { path: '^src/' },
+      from: { path: '^(src|services)/' },
       to: { couldNotResolve: true },
     },
     {
       name: 'no-circular-imports',
       severity: 'error',
-      from: { path: '^src/' },
+      from: { path: '^(src|services)/' },
       to: { circular: true },
     },
     {

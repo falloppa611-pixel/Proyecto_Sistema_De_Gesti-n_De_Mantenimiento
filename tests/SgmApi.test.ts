@@ -288,3 +288,17 @@ describe('Contrato HTTP de versionado', () => {
     expect(await dependencies.incidents.pendingEvents()).toHaveLength(2);
   });
 });
+
+
+describe('Identidad para comunicación entre servicios', () => {
+  it('expone solo el perfil validado de la sesión en auth/me', async () => {
+    const { baseUrl } = await startApi();
+    const token = await login(baseUrl);
+    const result = await request(baseUrl, 'GET', '/api/auth/me', undefined, token);
+    expect(result.response.status).toBe(200);
+    expect(result.body.data.institutionalCode).toBe('EST-001');
+    expect(result.body.accessToken).toBeUndefined();
+    expect(result.body.data.password_hash).toBeUndefined();
+    expect((await request(baseUrl, 'GET', '/api/auth/me')).response.status).toBe(401);
+  });
+});

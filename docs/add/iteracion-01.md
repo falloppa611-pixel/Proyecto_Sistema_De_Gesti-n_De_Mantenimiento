@@ -123,3 +123,16 @@ rechazo de versiones obsoletas. La comprobación multiconexión contra la API
 y PostgreSQL real se ejecuta con npm run concurrency:e2e y genera evidencia;
 no se registra todavía como realizada. RabbitMQ y el consumidor son el
 siguiente incremento.
+
+
+## 12. Incremento de distribución
+
+Se extrae notificaciones y se mantiene la gestión transaccional en el núcleo.
+El servicio es propietario de su PostgreSQL; resuelve la sesión por HTTP
+mediante /api/auth/me y consume contratos de eventos versión 1. No accede a
+tablas del núcleo. NGINX enruta /api/notifications al nuevo servicio.
+Se implementan outbox con arrendamiento, confirmación del broker, entrega
+al menos una vez y deduplicación por event_id. Las verificaciones de código
+no demuestran por sí solas entrega con RabbitMQ ni disponibilidad bajo fallos.
+El trabajo integracion de CI ejecuta el protocolo con componentes reales;
+la carga y recuperación se medirán en otro experimento.

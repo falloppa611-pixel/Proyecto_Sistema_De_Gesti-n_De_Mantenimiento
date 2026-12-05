@@ -1,6 +1,6 @@
 {
   "scenario": "Concurrencia y outbox",
-  "executedAt": "2026-12-05T00:23:47.998Z",
+  "executedAt": "2026-12-05T01:24:25.117Z",
   "environment": "API HTTP y PostgreSQL real con datos sinteticos",
   "passed": true,
   "concurrentRequests": 2,

@@ -15,6 +15,8 @@ tags:
   description: Categorías, subcategorías y especialidades configurables (QA-04).
 - name: Incidentes
   description: Creación, consulta, actualización de estado e historial (CU-02 a CU-04).
+- name: Notificaciones
+  description: Notificaciones internas con consistencia eventual y base propia.
 paths:
   /health:
     get:
@@ -377,6 +379,73 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/auth/me:
+    get:
+      tags:
+      - Autenticación
+      summary: Consultar la identidad de la sesión vigente
+      operationId: currentIdentity
+      responses:
+        '200':
+          description: Consulta completada.
+        '401':
+          description: Sesión ausente, caducada o inválida.
+        '503':
+          description: Servicio de identidad o persistencia no disponible.
+      description: Devuelve data con id, institutionalCode, role y specialty. No devuelve token, contraseña ni hash.
+  /api/notifications:
+    get:
+      tags:
+      - Notificaciones
+      summary: Consultar las notificaciones propias
+      operationId: listOwnNotifications
+      responses:
+        '200':
+          description: Consulta completada.
+        '401':
+          description: Sesión ausente, caducada o inválida.
+        '503':
+          description: Servicio de identidad o persistencia no disponible.
+        '400':
+          description: Límite inválido.
+        '403':
+          description: Se intentó elegir otro destinatario.
+      description: El destinatario deriva de la sesión validada por el núcleo. Los eventos pueden llegar después
+        de registrar el incidente. Orden por fecha y versión descendentes.
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+  /api/notifications/diagnostics/{eventId}:
+    get:
+      tags:
+      - Notificaciones
+      summary: Consultar el contador de entregas como administrador
+      operationId: notificationDeliveryDiagnostic
+      responses:
+        '200':
+          description: Consulta completada.
+        '401':
+          description: Sesión ausente, caducada o inválida.
+        '503':
+          description: Servicio de identidad o persistencia no disponible.
+        '403':
+          description: Reservado al administrador.
+        '404':
+          description: Evento no encontrado.
+        '400':
+          description: Identificador inválido.
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
 components:
   parameters:
     IncidentId:

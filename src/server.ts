@@ -1,32 +1,32 @@
 import 'dotenv/config';
-import { Pool } from 'pg';
+import { resolve } from 'node:path';
 import { createApp } from './app';
+import { migrate } from './shared/adapters/postgres/migrate';
+import { createCorePool } from './shared/adapters/postgres/corePool';
 
-const pool = new Pool({
-  host: process.env.DB_HOST ?? 'localhost',
-  port: Number(process.env.DB_PORT ?? 5432),
-  database: process.env.DB_NAME ?? 'arquitectura',
-  user: process.env.DB_USER ?? 'postgres',
-  password: process.env.DB_PASSWORD ?? 'postgres',
-});
-
-const port = Number(process.env.PORT ?? 3000);
-const incidentStorage = process.env.INCIDENT_STORAGE ?? 'postgres';
-if (incidentStorage !== 'postgres' && incidentStorage !== 'memory') {
-  throw new Error('INCIDENT_STORAGE debe ser postgres o memory.');
+async function main() {
+  const pool = createCorePool();
+  try {
+    await migrate(pool, resolve('db/init'), 'sgm-core-migrations');
+    const storage = process.env.INCIDENT_STORAGE || 'postgres';
+    if (storage !== 'postgres' && storage !== 'memory') throw new Error('INCIDENT_STORAGE debe ser postgres o memory.');
+    const port = Number(process.env.PORT || 3000);
+    const app = createApp(pool, storage);
+    app.get('/ready', async (_request, response) => {
+      try { await pool.query('SELECT 1'); response.json({ status: 'ready' }); }
+      catch { response.status(503).json({ status: 'unavailable' }); }
+    });
+    const server = app.listen(port, () => console.log(`SGM API disponible en http://localhost:${port}`));
+    let closing = false;
+    const shutdown = () => {
+      if (closing) return; closing = true;
+      console.log('Cerrando SGM API y conexiones.');
+      server.close(() => { void pool.end().then(() => { process.exitCode = 0; }); });
+    };
+    process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+  } catch (error) {
+    console.error('No se pudo preparar el núcleo:', error instanceof Error ? error.message : 'error');
+    await pool.end(); process.exitCode = 1;
+  }
 }
-const app = createApp(pool, incidentStorage);
-const server = app.listen(port, () => {
-  console.log(`SGM API disponible en http://localhost:${port}`);
-});
-
-async function shutdown(signal: string) {
-  console.log(`Señal ${signal} recibida; cerrando servidor y conexiones.`);
-  server.close(async () => {
-    await pool.end();
-    process.exit(0);
-  });
-}
-
-process.on('SIGINT', () => void shutdown('SIGINT'));
-process.on('SIGTERM', () => void shutdown('SIGTERM'));
+void main();

@@ -12,5 +12,7 @@ export function createAuthRoutes(controller: AuthController, authenticate: Reque
     void controller.logout(request, response, next);
   });
 
+  router.get('/auth/me', authenticate, (request, response) => controller.me(request, response));
+
   return router;
 }

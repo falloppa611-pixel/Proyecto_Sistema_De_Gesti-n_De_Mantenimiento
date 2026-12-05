@@ -1,0 +1,16 @@
+{
+  "scenario": "Servicios, eventos e idempotencia",
+  "executedAt": "2026-12-05T01:22:43.060Z",
+  "platform": "win32",
+  "ci": false,
+  "passed": true,
+  "gateway": true,
+  "createdEventDelivered": true,
+  "duplicateDeliveriesObserved": 3,
+  "notificationsForRepeatedEvent": 1,
+  "malformedEventDeadLettered": true,
+  "foreignUserBlocked": true,
+  "stateChangeDelivered": true,
+  "publishedEvents": 2,
+  "notificationsForIncident": 2
+}

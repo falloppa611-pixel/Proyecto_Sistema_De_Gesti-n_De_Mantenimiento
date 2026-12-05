@@ -20,55 +20,63 @@ módulos hexagonales, PostgreSQL y una API Express.
 - Adaptador alternativo de incidentes en memoria para demostrar sustitución.
 - Contrato OpenAPI, colección Postman, pruebas y reglas de dependencias en CI.
 
-La extracción del servicio de notificaciones, RabbitMQ,
-NGINX y los experimentos de carga y fallos corresponden a incrementos siguientes.
+Se incorporan notificaciones con base propia, RabbitMQ, publicador de outbox
+y gateway NGINX. Los experimentos de carga y recuperación siguen por medir.
 Los documentos históricos de semana 5 describen la versión anterior.
 
 ## Requisitos
 
 Node.js 24+, npm, Git y Docker Desktop con Docker Compose.
 
-## Instalación nueva
+## Arrancar el despliegue completo
 
-Desde la raíz del repositorio, en PowerShell:
+Desde la raíz, con Docker Desktop activo. Si tienes `npm run dev` abierto,
+detenlo con Ctrl+C y espera a que reaparezca el prompt antes de continuar.
+Solo en una instalación nueva copia `.env.example` a `.env`.
 
 ```powershell
-Copy-Item .env.example .env
 npm ci
+docker compose up --build -d --wait --wait-timeout 180
+docker compose ps
+```
+
+Entrada HTTP: http://localhost:3000. Consola local de RabbitMQ:
+http://localhost:15672 (usuario `sgm`, contraseña de ejemplo `SgmRabbitDemo2026`).
+El arranque conserva el volumen `sgm_postgres_data` existente. El núcleo aplica
+las migraciones SQL idempotentes al iniciar, incluidas sesiones, versiones y
+arrendamientos del outbox. Las notificaciones tienen otro volumen y otra base.
+No es necesario ejecutar manualmente la migración 004 con este arranque.
+
+`/health` comprueba el proceso; `/ready` también comprueba PostgreSQL.
+La disponibilidad del consumidor se comprueba dentro del servicio de notificaciones.
+
+```powershell
+npm run security:e2e
+npm run concurrency:e2e
+npm run services:e2e
+```
+
+Los resultados se escriben en `reports/`. GitHub Actions repite estos experimentos
+con Docker real y permite descargar el artefacto `resultados-integracion`.
+Un trabajo verde de pruebas unitarias no sustituye el trabajo de integración.
+
+Para detener conservando los datos:
+
+```powershell
+docker compose down
+```
+
+### Desarrollo de la API sin los demás servicios
+
+```powershell
 docker compose up -d db
 npm run dev
 ```
 
-El ejemplo usa `DB_HOST=127.0.0.1` y `DB_PORT=5433`, para diferenciarlo de
-otras instalaciones de PostgreSQL. La API usa `http://localhost:3000`.
-`/health` comprueba el proceso HTTP; no es una comprobación de la base de datos.
-
-## Migrar una instalación que ya contiene reportes
-
-Detener la API, dejar PostgreSQL activo y ejecutar el segundo script:
-
-```powershell
-docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/002_auth_sessions.sql
-docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003_versions_outbox.sql
-npm run dev
-```
-
-El script 002 añade credenciales a las siete cuentas sintéticas, sesiones y
-`security_audit`. Puede ejecutarse nuevamente: conserva las credenciales ya
-establecidas. Los scripts de inicialización solo se ejecutan automáticamente
-cuando el volumen de PostgreSQL está vacío. Si personalizaste el usuario o la
-base de datos, ajusta los argumentos de `psql` a tu configuración.
-
-### Incorporar versiones y outbox a una instalación existente
-
-Después de la migración 002, con la API detenida:
-
-```powershell
-docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003_versions_outbox.sql
-```
-
-Los reportes anteriores comienzan con versión 1. Los eventos se generan para
-las nuevas escrituras; la migración no reconstruye eventos históricos.
+Esta modalidad solo ofrece el núcleo HTTP. Para probar notificaciones usa el
+despliegue completo; el servidor de desarrollo y el gateway usan el mismo
+puerto 3000 y deben ejecutarse por separado. Los valores de ejemplo usan
+`127.0.0.1:5433` para PostgreSQL desde el equipo; dentro de Docker se usa `db:5432`.
 
 ## Cuentas de demostración
 
@@ -198,9 +206,10 @@ El script comprueba una sola entrada de historial, dos eventos (creación y
 cambio aceptado), contrato versión 1 y rechazo de un reintento obsoleto.
 Guarda la evidencia real en `reports/concurrency.json`.
 
-Los eventos permanecen en `event_outbox`. La publicación RabbitMQ y el
-consumidor se implementarán en el incremento de servicios. La preparación
-actual del outbox todavía no constituye una prueba de entrega al consumidor.
+El publicador entrega los eventos del outbox con confirmación del broker.
+`npm run services:e2e` verifica entrega, repetición idempotente, permisos y
+rechazo de una versión desconocida contra los componentes reales. Consulta
+[el protocolo y la vista distribuida](docs/views/distribucion.md).
 
 ## Sustitución de adaptador
 

@@ -95,4 +95,9 @@ https://www.rabbitmq.com/docs/reliability
 El outbox transaccional ya conserva IncidenteCreado y
 EstadoIncidenteActualizado, con contrato schemaVersion 1. El contrato y el
 protocolo de verificación están en docs/events y docs/concurrencia.md.
-La publicación RabbitMQ, el servicio consumidor y el gateway siguen pendientes.
+El incremento incorpora publicador con confirmación, consumidor y gateway.
+La notificación y la deduplicación comparten una fila con event_id único: un
+UPSERT incrementa el contador de entregas sin duplicar el efecto ni cambiar
+su destinatario. El ACK se envía después de completar esta escritura.
+El despliegue y las comprobaciones reproducibles están en docs/views/distribucion.md.
+Los tiempos de recuperación y la carga todavía requieren medición real.
