@@ -253,13 +253,8 @@ paths:
       - Incidentes
       operationId: updateIncidentStatus
       summary: Actualizar el estado de un incidente (CU-04)
-      description: 'Solo el técnico asignado y de la especialidad del incidente puede
-
-        actualizarlo (R-03 / QA-03). Los estados Pausado y Cancelado exigen
-
-        justificación. Toda transición se registra en incident_history.
-
-        '
+      description: Requiere técnico asignado de la especialidad y expectedVersion. Estado, versión, historial y
+        evento pendiente se guardan atómicamente. Un conflicto responde 409 sin efectos adicionales.
       parameters:
       - $ref: '#/components/parameters/IncidentId'
       requestBody:
@@ -272,6 +267,7 @@ paths:
               specialistCode: TEC-ELEC-01
               status: En proceso
               justification: null
+              expectedVersion: 1
       responses:
         '200':
           description: Incidente actualizado.
@@ -315,6 +311,15 @@ paths:
           $ref: '#/components/responses/InternalError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Otro cambio modificó la versión del reporte. Consultar su estado antes de reintentar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: CONFLICT
+                error: El reporte cambió. Vuelve a consultarlo antes de actualizar.
   /api/incidents/{id}/history:
     get:
       tags:
@@ -551,6 +556,7 @@ components:
       - notificationMessage
       - createdAt
       - updatedAt
+      - version
       properties:
         id:
           type: string
@@ -607,6 +613,10 @@ components:
         updatedAt:
           type: string
           format: date-time
+        version:
+          type: integer
+          minimum: 1
+          description: Versión actual del reporte; usar como expectedVersion al actualizar.
     CreateIncidentResponse:
       type: object
       required:
@@ -623,6 +633,7 @@ components:
       additionalProperties: false
       required:
       - status
+      - expectedVersion
       properties:
         specialistCode:
           type: string
@@ -638,6 +649,11 @@ components:
           maxLength: 1000
           nullable: true
           description: Obligatoria cuando status es Pausado o Cancelado.
+        expectedVersion:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: Versión que el cliente consultó. Una versión obsoleta responde 409.
     IncidentHistoryEntry:
       type: object
       required:

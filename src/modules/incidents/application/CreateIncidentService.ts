@@ -75,6 +75,7 @@ export class CreateIncidentService {
     const now = new Date();
     const incident: Incident = {
       id: randomUUID(),
+      version: 1,
       reporterId: reporter.id,
       reporterCode: reporter.institutionalCode,
       reporterName: reporter.fullName,

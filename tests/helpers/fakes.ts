@@ -1,3 +1,4 @@
+import { InMemoryIncidentRepository as ProductionIncidentMemory } from '../../src/modules/incidents/adapters/memory/InMemoryIncidentRepository';
 import { MemoryAuthenticationRepository } from './MemoryAuthenticationRepository';
 import { ScryptPasswordVerifier } from '../../src/modules/users/adapters/crypto/ScryptPasswordVerifier';
 import { Category } from '../../src/modules/catalog/domain/category';
@@ -176,69 +177,7 @@ export class InMemoryCategoryRepository implements CategoryRepository {
   }
 }
 
-export class InMemoryIncidentRepository implements IncidentRepository {
-  private readonly incidents = new Map<string, Incident>();
-  private readonly history: IncidentHistoryEntry[] = [];
-
-  constructor(private readonly users: InMemoryUserRepository) {}
-
-  async create(incident: Incident): Promise<Incident> {
-    this.incidents.set(incident.id, { ...incident });
-    return { ...incident };
-  }
-
-  async findById(id: string): Promise<Incident | null> {
-    const incident = this.incidents.get(id);
-    return incident ? { ...incident } : null;
-  }
-
-  async findAll(filter?: IncidentListFilter): Promise<Incident[]> {
-    return [...this.incidents.values()]
-      .filter(
-        (incident) =>
-          !filter ||
-          (filter.reporterId ? incident.reporterId === filter.reporterId :
-            incident.categorySpecialty === filter.specialty && incident.assignedSpecialistId === filter.specialistId),
-      )
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((incident) => ({ ...incident }));
-  }
-
-  async updateStatus(record: UpdateIncidentStatusRecord): Promise<Incident | null> {
-    const current = this.incidents.get(record.incidentId);
-    if (!current) {
-      return null;
-    }
-
-    const updated: Incident = {
-      ...current,
-      status: record.newStatus,
-      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
-    };
-    this.incidents.set(updated.id, updated);
-
-    const changedBy = await this.users.findById(record.changedBy);
-    this.history.push({
-      id: this.history.length + 1,
-      incidentId: updated.id,
-      changedById: record.changedBy,
-      changedByCode: changedBy?.institutionalCode ?? '',
-      changedByName: changedBy?.fullName ?? '',
-      previousStatus: record.previousStatus,
-      newStatus: record.newStatus,
-      justification: record.justification,
-      changedAt: new Date('2026-01-02T00:00:00.000Z'),
-    });
-
-    return { ...updated };
-  }
-
-  async findHistory(incidentId: string): Promise<IncidentHistoryEntry[]> {
-    return this.history
-      .filter((entry) => entry.incidentId === incidentId)
-      .map((entry) => ({ ...entry }));
-  }
-}
+export class InMemoryIncidentRepository extends ProductionIncidentMemory {}
 
 export function createTestDependencies(userData: InstitutionalUser[] = testUsers) {
   const users = new InMemoryUserRepository(structuredClone(userData));

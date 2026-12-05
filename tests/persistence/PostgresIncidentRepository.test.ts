@@ -7,6 +7,7 @@ const createdAt = new Date('2026-01-01T00:00:00.000Z');
 const updatedAt = new Date('2026-01-02T00:00:00.000Z');
 
 const incident: Incident = {
+  version: 1,
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   reporterId: '11111111-1111-4111-8111-111111111111',
   reporterCode: 'EST-001',
@@ -29,6 +30,7 @@ const incident: Incident = {
 };
 
 const incidentRow = {
+  version: incident.version,
   id: incident.id,
   reporter_id: incident.reporterId,
   reporter_code: incident.reporterCode,
@@ -63,7 +65,7 @@ const historyRow = {
 };
 
 describe('PostgresIncidentRepository', () => {
-  it('inserta el incidente con 12 parámetros y devuelve el modelo', async () => {
+  it('inserta incidente y evento en una sola sentencia', async () => {
     const query = vi.fn().mockResolvedValue({ rows: [] });
     const pool = { query } as unknown as Pool;
     const repository = new PostgresIncidentRepository(pool);
@@ -85,6 +87,9 @@ describe('PostgresIncidentRepository', () => {
         incident.notificationMessage,
         incident.createdAt,
         incident.updatedAt,
+        incident.version,
+        expect.any(String),
+        expect.any(String),
       ],
     );
     expect(result).toEqual(incident);
@@ -135,12 +140,12 @@ describe('PostgresIncidentRepository', () => {
 
   it('actualiza el estado e inserta el historial en la misma sentencia', async () => {
     const query = vi.fn().mockResolvedValue({
-      rows: [{ ...incidentRow, status: 'En proceso', updated_at: updatedAt }],
+      rows: [{ ...incidentRow, version: 2, status: 'En proceso', updated_at: updatedAt }],
     });
     const pool = { query } as unknown as Pool;
     const repository = new PostgresIncidentRepository(pool);
 
-    const result = await repository.updateStatus({
+    const result = await repository.updateStatus({ expectedVersion: 1,
       incidentId: incident.id,
       newStatus: 'En proceso',
       changedBy: incident.assignedSpecialistId!,
@@ -151,12 +156,17 @@ describe('PostgresIncidentRepository', () => {
     const [sql, params] = query.mock.calls[0];
     expect(sql).toContain('INSERT INTO incident_history');
     expect(sql).toContain('UPDATE incidents');
+    expect(sql).toContain('INSERT INTO event_outbox');
+    expect(sql).toContain('version = $6');
+    expect(sql).toContain('FROM updated u');
     expect(params).toEqual([
       incident.id,
       'En proceso',
       incident.assignedSpecialistId,
       'Asignado',
       null,
+      1,
+      expect.any(String),
     ]);
     expect(result?.status).toBe('En proceso');
   });
@@ -166,7 +176,7 @@ describe('PostgresIncidentRepository', () => {
     const pool = { query } as unknown as Pool;
     const repository = new PostgresIncidentRepository(pool);
 
-    const result = await repository.updateStatus({
+    const result = await repository.updateStatus({ expectedVersion: 1,
       incidentId: incident.id,
       newStatus: 'En proceso',
       changedBy: incident.assignedSpecialistId!,

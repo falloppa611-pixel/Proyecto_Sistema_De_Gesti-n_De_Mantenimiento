@@ -89,3 +89,10 @@ NGINX será el punto de entrada HTTP del despliegue local.
 ## Referencia
 
 https://www.rabbitmq.com/docs/reliability
+
+## Avance del productor
+
+El outbox transaccional ya conserva IncidenteCreado y
+EstadoIncidenteActualizado, con contrato schemaVersion 1. El contrato y el
+protocolo de verificación están en docs/events y docs/concurrencia.md.
+La publicación RabbitMQ, el servicio consumidor y el gateway siguen pendientes.

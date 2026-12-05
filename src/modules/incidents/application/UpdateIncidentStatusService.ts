@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../shared/domain/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../shared/domain/errors';
 import {
   canTransition,
   isTerminalStatus,
@@ -15,6 +15,7 @@ import {
   rejectUnexpectedFields,
   requiredText,
   requiredUuid,
+  requiredPositiveInteger,
 } from '../../../shared/application/validation';
 
 /**
@@ -32,8 +33,9 @@ export class UpdateIncidentStatusService {
     const id = requiredUuid(incidentId, 'id');
 
     const body = ensureObject(input);
-    rejectUnexpectedFields(body, ['specialistCode', 'status', 'justification']);
+    rejectUnexpectedFields(body, ['specialistCode', 'status', 'justification', 'expectedVersion']);
 
+    const expectedVersion = requiredPositiveInteger(body.expectedVersion, 'expectedVersion');
     const specialistCode = requiredText(body.specialistCode, 'specialistCode', 40);
 
     if (!isUpdatableIncidentStatus(body.status)) {
@@ -68,6 +70,8 @@ export class UpdateIncidentStatusService {
       );
     }
 
+    if (incident.version !== expectedVersion) throw new ConflictError();
+
     if (isTerminalStatus(incident.status)) {
       throw new ValidationError(
         `El incidente ya está en estado ${incident.status} y no admite más cambios.`,
@@ -82,15 +86,14 @@ export class UpdateIncidentStatusService {
 
     const updated = await this.incidents.updateStatus({
       incidentId: id,
+      expectedVersion,
       newStatus,
       changedBy: specialist.id,
       previousStatus: incident.status,
       justification,
     });
 
-    if (!updated) {
-      throw new NotFoundError(`No existe el incidente ${id}.`);
-    }
+    if (!updated) throw new ConflictError();
 
     return updated;
   }

@@ -312,3 +312,29 @@ Documentación reproducible y ejemplos para la revisión del docente.
 - El experimento real se ejecuta con npm run security:e2e y genera
   reports/security.json. No se registra como aprobado antes de ejecutarlo
   con la API activa y PostgreSQL real.
+
+
+## Verificación real de seguridad — 2026-12-04
+
+El informe reports/security.json registra el experimento realizado contra
+la API y PostgreSQL real a las 23:50:00.535Z: cien cambios no autorizados
+bloqueados con 403 y auditados, estado intacto y cuatro transiciones
+válidas registradas con usuario y tiempo.
+
+## Incremento de versiones y outbox — 2026-12-04
+
+- Drivers: QA-02, QA-03, ADR-0002 y ADR-0003.
+- Se añadió versión al reporte y expectedVersion al contrato de actualización.
+- Un conflicto devuelve 409 y no genera historial ni evento adicional.
+- La creación y actualización PostgreSQL guardan un evento pendiente
+  atómicamente; la migración 003 incorpora versiones y event_outbox.
+- Contrato de evento versión 1 en docs/events; Postman conserva la versión
+  recibida para enviarla en la siguiente actualización.
+- Resultado de preparación: 87 pruebas aprobadas, compilación correcta y
+  0 violaciones en 48 archivos y 132 dependencias.
+- Comprobación SQL complementaria en PostgreSQL embebido: migraciones,
+  control de versión y rollback ante fallos de historial y outbox.
+- El experimento multiconexión se ejecuta con npm run concurrency:e2e y
+  genera reports/concurrency.json; todavía no se registra un resultado.
+- Quedan publicación RabbitMQ, consumidor idempotente, gateway y evaluación
+  de carga/fallos. Los eventos pendientes no equivalen aún a entrega procesada.

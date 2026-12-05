@@ -47,13 +47,14 @@ para atribuir el intento. Si la escritura de auditoría falla, la operación
 continúa bloqueada y la API devuelve un error interno.
 
 Las transiciones válidas conservan el historial existente. El control de
-concurrencia sobre cambios simultáneos se implementará en otro incremento.
+concurrencia utiliza expectedVersion; los conflictos responden 409 y no
+generan historial ni eventos adicionales.
 
 ## Evidencia de preparación
 
-- 81 pruebas aprobadas en 15 archivos.
+- 87 pruebas aprobadas en 17 archivos.
 - Compilación TypeScript correcta.
-- 0 violaciones de arquitectura: 46 archivos y 124 dependencias.
+- 0 violaciones de arquitectura: 48 archivos y 132 dependencias.
 - YAML y referencias internas del contrato OpenAPI válidos.
 - Colección Postman actualizada con sesiones por rol.
 
@@ -82,3 +83,13 @@ La prueba usa el adaptador predeterminado de incidentes `postgres`.
 
 Este experimento no mide todavía la disponibilidad bajo fallos ni demuestra
 los objetivos de latencia de QA-01. Esos escenarios tienen protocolos separados.
+
+
+## Evidencia real del incremento de sesiones
+
+El informe versionado `reports/security.json`, ejecutado el
+2026-12-04T23:50:00.535Z, registra 100 respuestas 403, 100 rechazos auditados,
+estado intacto y cuatro transiciones autorizadas auditadas contra PostgreSQL
+real. Corresponde al incremento de sesiones anterior al versionado optimista.
+El script actualizado sigue disponible para repetir la comprobación con
+el contrato que ahora incluye expectedVersion.

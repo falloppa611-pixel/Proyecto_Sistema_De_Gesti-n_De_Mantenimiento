@@ -1,7 +1,7 @@
 # ADR-0002: Persistencia con PostgreSQL y cambios atómicos
 
 Fecha: 2026-12-04
-Estado: Aceptada; control de concurrencia por implementar.
+Estado: Aceptada e implementada; experimento con PostgreSQL real por ejecutar.
 
 ## Contexto
 
@@ -54,8 +54,9 @@ cambió, rechazar la operación e indicar el conflicto.
 La persistencia y la actualización atómica con historial
 ya existen.
 
-La detección de conflictos concurrentes y su prueba de
-integración se incorporarán en un siguiente incremento.
+Se incorporó versionado optimista con respuesta 409 y una sentencia atómica
+para estado, historial y evento pendiente. La prueba de concurrencia real se
+ejecuta con npm run concurrency:e2e. Detalles en docs/concurrencia.md.
 
 ## Verificación prevista
 

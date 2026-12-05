@@ -32,3 +32,9 @@ export class NotFoundError extends DomainError {
     super(message, 404, code);
   }
 }
+
+export class ConflictError extends DomainError {
+  constructor(message = 'El reporte cambió. Vuelve a consultarlo antes de actualizar.') {
+    super(message, 409, 'CONFLICT');
+  }
+}

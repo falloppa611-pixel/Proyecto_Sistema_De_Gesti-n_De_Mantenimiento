@@ -44,11 +44,12 @@ async function run() {
   }, student);
   ensure(created.status === 201, 'No se pudo crear el incidente de prueba.');
   const incidentId = created.body.data.id;
+  let version = created.body.data.version;
   const route = `/api/incidents/${incidentId}/status`;
   const statuses = {};
   for (let i = 0; i < 100; i++) {
     const rejected = await send('PATCH', route, {
-      specialistCode: 'TEC-ELEC-01', status: 'Terminado',
+      specialistCode: 'TEC-ELEC-01', status: 'Terminado', expectedVersion: version,
     }, i < 50 ? student : foreign);
     statuses[rejected.status] = (statuses[rejected.status] || 0) + 1;
   }
@@ -74,9 +75,10 @@ async function run() {
   const transitions = ['En proceso', 'Pausado', 'En proceso', 'Terminado'];
   for (const status of transitions) {
     const result = await send('PATCH', route, {
-      status, ...(status === 'Pausado' ? { justification: 'Espera de repuesto de prueba.' } : {}),
+      status, expectedVersion: version, ...(status === 'Pausado' ? { justification: 'Espera de repuesto de prueba.' } : {}),
     }, technician);
     ensure(result.status === 200 && result.body.data.status === status, `Fallo la transicion autorizada a ${status}.`);
+    version = result.body.data.version;
   }
   const history = await send('GET', `/api/incidents/${incidentId}/history`, null, student);
   ensure(history.status === 200 && history.body.data.length === transitions.length,

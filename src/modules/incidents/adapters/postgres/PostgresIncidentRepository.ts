@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { incidentEvent } from '../../domain/events';
 import { Pool } from 'pg';
 import {
   Incident,
@@ -12,6 +14,7 @@ import type { IncidentRepository } from '../../domain/IncidentRepository';
 
 type IncidentRow = {
   id: string;
+  version: number;
   reporter_id: string;
   reporter_code: string;
   reporter_name: string;
@@ -47,6 +50,7 @@ type HistoryRow = {
 const INCIDENT_SELECT = `
   SELECT
     i.id,
+    i.version,
     i.reporter_id,
     r.institutional_code AS reporter_code,
     r.full_name AS reporter_name,
@@ -72,15 +76,15 @@ const INCIDENT_SELECT = `
 `;
 
 /**
- * Actualiza el incidente e inserta el registro de auditoría en una sola
- * sentencia. El CTE `recorded` se ejecuta aunque no se referencie en el SELECT
+ * Actualiza mediante versión esperada e inserta historial y outbox en una
+ * sentencia. Un conflicto no produce historial ni evento. El CTE `recorded` se ejecuta aunque no se referencie en el SELECT
  * final, porque PostgreSQL ejecuta una vez los CTE que modifican datos.
  */
 const UPDATE_STATUS_WITH_HISTORY = `
   WITH updated AS (
     UPDATE incidents
-    SET status = $2, updated_at = NOW()
-    WHERE id = $1
+    SET status = $2, updated_at = NOW(), version = version + 1
+    WHERE id = $1 AND version = $6 AND status = $4
     RETURNING *
   ), recorded AS (
     INSERT INTO incident_history (
@@ -90,10 +94,27 @@ const UPDATE_STATUS_WITH_HISTORY = `
       new_status,
       justification
     )
-    VALUES ($1, $3, $4, $2, $5)
+    SELECT u.id, $3, $4, u.status, $5 FROM updated u
+  ), queued AS (
+    INSERT INTO event_outbox (event_id, event_type, aggregate_id, aggregate_version, schema_version, payload)
+    SELECT $7::uuid, 'EstadoIncidenteActualizado', u.id, u.version, 1,
+      jsonb_build_object(
+        'eventId', $7::uuid,
+        'type', 'EstadoIncidenteActualizado',
+        'schemaVersion', 1,
+        'occurredAt', u.updated_at,
+        'data', jsonb_build_object(
+          'incidentId', u.id,
+          'reporterId', u.reporter_id,
+          'assignedSpecialistId', u.assigned_specialist_id,
+          'status', u.status,
+          'incidentVersion', u.version
+        )
+      ) FROM updated u
   )
   SELECT
     u.id,
+    u.version,
     u.reporter_id,
     r.institutional_code AS reporter_code,
     r.full_name AS reporter_name,
@@ -122,8 +143,9 @@ export class PostgresIncidentRepository implements IncidentRepository {
   constructor(private readonly pool: Pool) {}
 
   async create(incident: Incident): Promise<Incident> {
+    const event = incidentEvent(incident, randomUUID(), 'IncidenteCreado');
     await this.pool.query(
-      `INSERT INTO incidents (
+      `WITH created AS (INSERT INTO incidents (
          id,
          reporter_id,
          location,
@@ -135,9 +157,15 @@ export class PostgresIncidentRepository implements IncidentRepository {
          assigned_specialist_id,
          notification_message,
          created_at,
-         updated_at
+         updated_at,
+         version
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       RETURNING id, version
+       ), queued AS (
+         INSERT INTO event_outbox (event_id, event_type, aggregate_id, aggregate_version, schema_version, payload)
+         SELECT $14::uuid, 'IncidenteCreado', c.id, c.version, 1, $15::jsonb FROM created c
+       ) SELECT id FROM created`,
       [
         incident.id,
         incident.reporterId,
@@ -151,6 +179,9 @@ export class PostgresIncidentRepository implements IncidentRepository {
         incident.notificationMessage,
         incident.createdAt,
         incident.updatedAt,
+        incident.version,
+        event.eventId,
+        JSON.stringify(event),
       ],
     );
 
@@ -193,6 +224,8 @@ export class PostgresIncidentRepository implements IncidentRepository {
       record.changedBy,
       record.previousStatus,
       record.justification,
+      record.expectedVersion,
+      randomUUID(),
     ]);
     return result.rows[0] ? this.toIncident(result.rows[0]) : null;
   }
@@ -221,6 +254,7 @@ export class PostgresIncidentRepository implements IncidentRepository {
   private toIncident(row: IncidentRow): Incident {
     return {
       id: row.id,
+      version: row.version,
       reporterId: row.reporter_id,
       reporterCode: row.reporter_code,
       reporterName: row.reporter_name,

@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-04
 Estado: Reorganización, verificaciones estructurales e identidad implementadas;
-experimento con PostgreSQL real por ejecutar.
+seguridad con PostgreSQL real aprobada; experimento de concurrencia por ejecutar.
 
 ## 1. Entradas
 
@@ -108,3 +108,18 @@ Resultado de preparación: 81 pruebas aprobadas, compilación correcta y
 0 violaciones de dependencias. La prueba HTTP incluye cien rechazos auditados.
 La comprobación contra PostgreSQL real se ejecuta con npm run security:e2e;
 no se da por realizada en este registro. Detalles: docs/seguridad.md y ADR-0004.
+
+
+## 11. Revisión del incremento de versiones y outbox
+
+Se implementó control optimista mediante expectedVersion. Un conflicto
+responde 409 sin añadir historial ni evento. Las escrituras PostgreSQL
+incluyen el evento pendiente en la misma sentencia que el reporte o su cambio.
+El adaptador en memoria conserva el mismo contrato.
+
+Resultado de preparación: 87 pruebas aprobadas, compilación correcta y
+0 violaciones en 48 archivos y 132 dependencias. La prueba HTTP verifica
+rechazo de versiones obsoletas. La comprobación multiconexión contra la API
+y PostgreSQL real se ejecuta con npm run concurrency:e2e y genera evidencia;
+no se registra todavía como realizada. RabbitMQ y el consumidor son el
+siguiente incremento.

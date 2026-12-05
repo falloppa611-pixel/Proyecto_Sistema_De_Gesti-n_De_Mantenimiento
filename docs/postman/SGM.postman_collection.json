@@ -28,6 +28,10 @@
     {
       "key": "technicianToken",
       "value": ""
+    },
+    {
+      "key": "incidentVersion",
+      "value": "1"
     }
   ],
   "item": [
@@ -214,7 +218,8 @@
               "pm.test('Responde 201', function () { pm.response.to.have.status(201); });",
               "pm.test('Queda asignado', function () { pm.expect(pm.response.json().data.status).to.eql('Asignado'); });",
               "const body = pm.response.json();",
-              "pm.collectionVariables.set('incidentId', body.data.id);"
+              "pm.collectionVariables.set('incidentId', body.data.id);",
+              "pm.collectionVariables.set('incidentVersion', body.data.version);"
             ]
           }
         }
@@ -361,7 +366,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"En proceso\"\n}"
+          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"En proceso\",\n  \"expectedVersion\": {{incidentVersion}}\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
@@ -385,7 +390,19 @@
             }
           ]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Actualizacion aceptada', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('incidentVersion', pm.response.json().data.version);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "10 - Pausar incidente con justificación",
@@ -399,7 +416,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"Pausado\",\n  \"justification\": \"Falta un repuesto para completar la reparación.\"\n}"
+          "raw": "{\n  \"specialistCode\": \"TEC-ELEC-01\",\n  \"status\": \"Pausado\",\n  \"justification\": \"Falta un repuesto para completar la reparación.\",\n  \"expectedVersion\": {{incidentVersion}}\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/status",
@@ -423,7 +440,19 @@
             }
           ]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Actualizacion aceptada', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.collectionVariables.set('incidentVersion', pm.response.json().data.version);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "11 - Consultar historial",

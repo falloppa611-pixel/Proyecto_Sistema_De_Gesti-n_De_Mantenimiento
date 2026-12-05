@@ -15,10 +15,12 @@ módulos hexagonales, PostgreSQL y una API Express.
   al técnico asignado.
 - Auditoría de rechazos 401/403 con usuario de sesión, ruta y fecha.
 - Historial de transiciones válidas y justificación para pausa/cancelación.
+- Versionado optimista: una actualización obsoleta responde 409.
+- Outbox transaccional: eventos de creación y cambio de estado versión 1.
 - Adaptador alternativo de incidentes en memoria para demostrar sustitución.
 - Contrato OpenAPI, colección Postman, pruebas y reglas de dependencias en CI.
 
-La concurrencia, la extracción del servicio de notificaciones, RabbitMQ,
+La extracción del servicio de notificaciones, RabbitMQ,
 NGINX y los experimentos de carga y fallos corresponden a incrementos siguientes.
 Los documentos históricos de semana 5 describen la versión anterior.
 
@@ -47,14 +49,26 @@ Detener la API, dejar PostgreSQL activo y ejecutar el segundo script:
 
 ```powershell
 docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/002_auth_sessions.sql
+docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003_versions_outbox.sql
 npm run dev
 ```
 
-El script añade credenciales a las siete cuentas sintéticas, sesiones y
+El script 002 añade credenciales a las siete cuentas sintéticas, sesiones y
 `security_audit`. Puede ejecutarse nuevamente: conserva las credenciales ya
 establecidas. Los scripts de inicialización solo se ejecutan automáticamente
 cuando el volumen de PostgreSQL está vacío. Si personalizaste el usuario o la
 base de datos, ajusta los argumentos de `psql` a tu configuración.
+
+### Incorporar versiones y outbox a una instalación existente
+
+Después de la migración 002, con la API detenida:
+
+```powershell
+docker compose exec -T db psql -U postgres -d arquitectura -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003_versions_outbox.sql
+```
+
+Los reportes anteriores comienzan con versión 1. Los eventos se generan para
+las nuevas escrituras; la migración no reconstruye eventos históricos.
 
 ## Cuentas de demostración
 
@@ -103,13 +117,15 @@ $incidentId = $creado.data.id
 $datosTecnico = @{ institutionalCode = "TEC-ELEC-01"; role = "tecnico"; password = "SgmDemo!2026" } | ConvertTo-Json
 $sesionTecnico = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/validate -ContentType "application/json" -Body $datosTecnico
 $headersTecnico = @{ Authorization = "Bearer $($sesionTecnico.accessToken)" }
-$cambio = @{ status = "En proceso" } | ConvertTo-Json
+$cambio = @{ status = "En proceso"; expectedVersion = $creado.data.version } | ConvertTo-Json
 Invoke-RestMethod -Method Patch -Uri "http://localhost:3000/api/incidents/$incidentId/status" -Headers $headersTecnico -ContentType "application/json" -Body $cambio
 Invoke-RestMethod -Uri "http://localhost:3000/api/incidents/$incidentId/history" -Headers $headersEstudiante
 ```
 
 `specialistCode` también es opcional y no permite suplantar a otro técnico.
-La sesión dura dos horas. Para revocarla:
+Cada cambio de estado requiere `expectedVersion`, obtenida de la última
+respuesta del reporte. Si responde `409`, consultar el estado actual antes
+de reintentar. La sesión dura dos horas. Para revocarla:
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/logout -Headers $headersEstudiante
@@ -138,6 +154,7 @@ Importar `docs/postman/SGM.postman_collection.json` y ejecutar las peticiones
 en orden. Las peticiones de autenticación guardan `studentToken`,
 `teacherToken` y `technicianToken`. Cada operación usa la identidad necesaria.
 `baseUrl` y `demoPassword` están en las variables de la colección.
+La creación y cada actualización guardan `incidentVersion` para la siguiente operación.
 
 El contrato está en `docs/openapi.yaml` y `GET /openapi.yaml`. Incluye
 el esquema Bearer y los errores de autenticación y autorización.
@@ -168,6 +185,23 @@ con su historial. Guarda el resultado real en `reports/security.json` y falla
 si alguna comprobación no se cumple. Este experimento se ejecuta por separado
 de las pruebas con dobles; no se da por aprobado antes de ejecutarlo.
 
+### Experimento de concurrencia y eventos pendientes
+
+Con API y PostgreSQL activos:
+
+```powershell
+npm run concurrency:e2e
+```
+
+Dos peticiones usan la misma versión: una debe responder 200 y otra 409.
+El script comprueba una sola entrada de historial, dos eventos (creación y
+cambio aceptado), contrato versión 1 y rechazo de un reintento obsoleto.
+Guarda la evidencia real en `reports/concurrency.json`.
+
+Los eventos permanecen en `event_outbox`. La publicación RabbitMQ y el
+consumidor se implementarán en el incremento de servicios. La preparación
+actual del outbox todavía no constituye una prueba de entrega al consumidor.
+
 ## Sustitución de adaptador
 
 `INCIDENT_STORAGE=postgres` es el valor predeterminado. Para demostrar el
@@ -189,6 +223,8 @@ Para el experimento de seguridad con base real usar `postgres`.
 | docs/adr | Decisiones arquitectónicas |
 | docs/add | Registro de iteraciones ADD |
 | docs/views/modulos.md | Vista de módulos actual |
+| docs/concurrencia.md | Versiones, atomicidad y protocolo de prueba |
+| docs/events | Contrato versionado de eventos |
 | docs/seguridad.md | Alcance de autenticación, migración y pruebas |
 | scripts/security-smoke.cjs | Experimento reproducible QA-03 |
 

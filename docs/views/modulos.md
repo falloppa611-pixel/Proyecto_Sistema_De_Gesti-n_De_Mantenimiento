@@ -75,14 +75,15 @@ todavía una prueba de integración contra PostgreSQL real.
 
 ## Resultado y límites actuales
 
-- `npm test`: 81 pruebas aprobadas en 15 archivos.
+- `npm test`: 87 pruebas aprobadas en 17 archivos.
 - `npm run build`: compilación correcta.
-- `npm run architecture`: sin violaciones, 46 archivos y 124 dependencias.
+- `npm run architecture`: sin violaciones, 48 archivos y 132 dependencias.
 
 El incremento de identidad incorpora sesiones, permisos por usuario y auditoría
 de rechazos. La comprobación de seguridad contra PostgreSQL real se ejecuta
 por separado con `npm run security:e2e`; detalles en `docs/seguridad.md`.
 
-Quedan el control de concurrencia, la extracción de notificaciones, mensajería,
+El versionado y el outbox se describen en `docs/concurrencia.md`.
+Quedan la extracción de notificaciones, mensajería,
 gateway y los experimentos de carga y fallos. Las pruebas con dobles no
 acreditan por sí solas las metas cuantitativas de los escenarios de calidad.

@@ -97,7 +97,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
       ['GET', '/api/catalog', undefined], ['GET', '/api/incidents', undefined],
       ['POST', '/api/incidents', validIncident],
       ['GET', `/api/incidents/${id}/history`, undefined],
-      ['PATCH', `/api/incidents/${id}/status`, { status: 'En proceso' }],
+      ['PATCH', `/api/incidents/${id}/status`, { expectedVersion: 1, status: 'En proceso' }],
     ] as const) {
       expect((await request(baseUrl, method, path, body)).response.status).toBe(401);
     }
@@ -149,7 +149,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const filtered = await request(baseUrl, 'GET', '/api/incidents?specialistCode=TEC-ELEC-01', undefined, technician);
     expect(filtered.response.status).toBe(200);
     expect(filtered.body.data).toHaveLength(1);
-    const updated = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { status: 'En proceso' }, technician);
+    const updated = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { expectedVersion: 1, status: 'En proceso' }, technician);
     expect(updated.response.status).toBe(200);
     expect(updated.body.data.status).toBe('En proceso');
     const history = await request(baseUrl, 'GET', `/api/incidents/${incident.id}/history`, undefined, student);
@@ -178,7 +178,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const { baseUrl } = await startApi();
     const incident = await create(baseUrl, await login(baseUrl));
     const foreign = await login(baseUrl, 'TEC-CLIM-01', 'tecnico');
-    for (const body of [{ status: 'En proceso' }, { specialistCode: 'TEC-ELEC-01', status: 'En proceso' }]) {
+    for (const body of [{ expectedVersion: 1, status: 'En proceso' }, { expectedVersion: 1, specialistCode: 'TEC-ELEC-01', status: 'En proceso' }]) {
       expect((await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, body, foreign)).response.status).toBe(403);
     }
     expect((await request(baseUrl, 'GET', `/api/incidents/${incident.id}/history`, undefined, foreign)).response.status).toBe(403);
@@ -191,7 +191,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const other = await login(baseUrl, 'TEC-ELEC-02', 'tecnico');
     expect((await request(baseUrl, 'GET', '/api/incidents', undefined, other)).body.data).toEqual([]);
     expect((await request(baseUrl, 'GET', `/api/incidents/${incident.id}/history`, undefined, other)).response.status).toBe(403);
-    expect((await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { status: 'En proceso' }, other)).response.status).toBe(403);
+    expect((await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { expectedVersion: 1, status: 'En proceso' }, other)).response.status).toBe(403);
   });
 
   it('exige justificación para Pausado y rechaza estados inválidos', async () => {
@@ -199,9 +199,9 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const incident = await create(baseUrl, await login(baseUrl));
     const technician = await login(baseUrl, 'TEC-ELEC-01', 'tecnico');
     for (const status of ['Pausado', 'Resuelto']) {
-      expect((await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { status }, technician)).response.status).toBe(400);
+      expect((await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { status, expectedVersion: 1 }, technician)).response.status).toBe(400);
     }
-    const paused = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, {
+    const paused = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`, { expectedVersion: 1,
       status: 'Pausado', justification: 'Falta un repuesto.',
     }, technician);
     expect(paused.response.status).toBe(200);
@@ -213,7 +213,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const { baseUrl } = await startApi();
     const token = await login(baseUrl, 'TEC-ELEC-01', 'tecnico');
     const id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-    expect((await request(baseUrl, 'PATCH', `/api/incidents/${id}/status`, { status: 'En proceso' }, token)).response.status).toBe(404);
+    expect((await request(baseUrl, 'PATCH', `/api/incidents/${id}/status`, { expectedVersion: 1, status: 'En proceso' }, token)).response.status).toBe(404);
     expect((await request(baseUrl, 'GET', `/api/incidents/${id}/history`, undefined, token)).response.status).toBe(404);
   });
 
@@ -235,6 +235,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     expect(document).toContain('openapi: 3.0.3');
     expect(document).toContain('/api/auth/validate:');
     expect(document).toContain('/api/incidents/{id}/status:');
+    expect(document).toContain('expectedVersion');
   });
 
   it('rechaza sesiones caducadas y revoca la sesión al cerrar sesión', async () => {
@@ -254,7 +255,7 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     const incident = await create(baseUrl, student);
     const results = await Promise.all(Array.from({ length: 100 }, (_, i) => request(
       baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`,
-      { specialistCode: 'TEC-ELEC-01', status: 'Terminado' }, i < 50 ? student : foreign,
+      { expectedVersion: 1, specialistCode: 'TEC-ELEC-01', status: 'Terminado' }, i < 50 ? student : foreign,
     )));
     expect(results.every((result) => result.response.status === 403)).toBe(true);
     expect((await dependencies.incidents.findById(incident.id))?.status).toBe('Asignado');
@@ -264,5 +265,26 @@ describe('API HTTP del SGM con identidad de sesión', () => {
     expect(dependencies.authentication.denials.filter((entry) => entry.actorId === testUsers[0].id)).toHaveLength(50);
     expect(dependencies.authentication.denials.filter((entry) => entry.actorId === testUsers[4].id)).toHaveLength(50);
     expect(dependencies.authentication.denials.every((entry) => entry.actorId && entry.statusCode === 403 && entry.occurredAt instanceof Date)).toBe(true);
+  });
+});
+
+
+describe('Contrato HTTP de versionado', () => {
+  it('responde 409 para una version obsoleta y mantiene un solo historial', async () => {
+    const { baseUrl, dependencies } = await startApi();
+    const student = await login(baseUrl);
+    const technician = await login(baseUrl, 'TEC-ELEC-01', 'tecnico');
+    const incident = await create(baseUrl, student);
+    expect(incident.version).toBe(1);
+    const accepted = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`,
+      { status: 'En proceso', expectedVersion: 1 }, technician);
+    expect(accepted.response.status).toBe(200);
+    expect(accepted.body.data.version).toBe(2);
+    const stale = await request(baseUrl, 'PATCH', `/api/incidents/${incident.id}/status`,
+      { status: 'Terminado', expectedVersion: 1 }, technician);
+    expect(stale.response.status).toBe(409);
+    expect(stale.body.code).toBe('CONFLICT');
+    expect(await dependencies.incidents.findHistory(incident.id)).toHaveLength(1);
+    expect(await dependencies.incidents.pendingEvents()).toHaveLength(2);
   });
 });

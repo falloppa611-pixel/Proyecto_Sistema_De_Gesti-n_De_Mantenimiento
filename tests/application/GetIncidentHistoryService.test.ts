@@ -5,6 +5,7 @@ import type { IncidentRepository } from '../../src/modules/incidents/index';
 import { testUsers } from '../helpers/fakes';
 
 const incident: Incident = {
+  version: 1,
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   reporterId: testUsers[0].id,
   reporterCode: 'EST-001',

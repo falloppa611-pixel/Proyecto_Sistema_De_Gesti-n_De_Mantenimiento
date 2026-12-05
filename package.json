@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "architecture": "depcruise --config .dependency-cruiser.cjs src",
     "architecture:graph": "depcruise --config .dependency-cruiser.cjs --output-type dot src",
-    "security:e2e": "node scripts/security-smoke.cjs"
+    "security:e2e": "node scripts/security-smoke.cjs",
+    "concurrency:e2e": "tsx scripts/concurrency-smoke.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",

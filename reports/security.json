@@ -1,6 +1,6 @@
 {
   "scenario": "QA-03",
-  "executedAt": "2026-12-04T23:50:00.535Z",
+  "executedAt": "2026-12-05T00:25:15.820Z",
   "environment": "API HTTP y PostgreSQL real con datos sinteticos",
   "passed": true,
   "unauthorizedAttempts": 100,

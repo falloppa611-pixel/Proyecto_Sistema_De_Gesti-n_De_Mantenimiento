@@ -23,7 +23,7 @@ describe('Substitution of the incident persistence adapter', () => {
     });
     expect(incident.status).toBe('Asignado');
     expect(incident.priority).toBe('alta');
-    const updated = await update.execute(incident.id, {
+    const updated = await update.execute(incident.id, { expectedVersion: 1,
       specialistCode: 'TEC-ELEC-01', status: 'En proceso',
     });
     expect(updated.status).toBe('En proceso');

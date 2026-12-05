@@ -10,6 +10,7 @@ const climas = testUsers.find((user) => user.institutionalCode === 'TEC-CLIM-01'
 const estudiante = testUsers.find((user) => user.institutionalCode === 'EST-001')!;
 
 const incident: Incident = {
+  version: 1,
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   reporterId: estudiante.id,
   reporterCode: 'EST-001',
@@ -58,13 +59,13 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
     updateStatus.mockResolvedValue({ ...incident, status: 'En proceso' });
 
-    const result = await service.execute(incident.id, {
+    const result = await service.execute(incident.id, { expectedVersion: 1,
       specialistCode: 'TEC-ELEC-01',
       status: 'En proceso',
     });
 
     expect(result.status).toBe('En proceso');
-    expect(updateStatus).toHaveBeenCalledWith({
+    expect(updateStatus).toHaveBeenCalledWith({ expectedVersion: 1,
       incidentId: incident.id,
       newStatus: 'En proceso',
       changedBy: electricista.id,
@@ -79,7 +80,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
     updateStatus.mockResolvedValue({ ...incident, status: 'Pausado' });
 
-    await service.execute(incident.id, {
+    await service.execute(incident.id, { expectedVersion: 1,
       specialistCode: 'TEC-ELEC-01',
       status: 'Pausado',
       justification: '  Falta un repuesto.  ',
@@ -98,14 +99,14 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findById.mockResolvedValue(incident);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'Pausado',
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'Cancelado',
         justification: '   ',
@@ -120,14 +121,14 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findById.mockResolvedValue(incident);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'Asignado',
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'Resuelto',
       }),
@@ -138,7 +139,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     const { service } = setup();
 
     await expect(
-      service.execute('no-es-uuid', {
+      service.execute('no-es-uuid', { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
@@ -150,7 +151,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findById.mockResolvedValue(incident);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
         assignedSpecialistId: climas.id,
@@ -163,7 +164,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findById.mockResolvedValue(null);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
@@ -176,7 +177,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
 
     findByInstitutionalCode.mockResolvedValue(null);
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'NO-EXISTE',
         status: 'En proceso',
       }),
@@ -184,7 +185,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
 
     findByInstitutionalCode.mockResolvedValue(estudiante);
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'EST-001',
         status: 'En proceso',
       }),
@@ -197,7 +198,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
 
     findById.mockResolvedValue(incident);
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-CLIM-01',
         status: 'En proceso',
       }),
@@ -206,7 +207,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
     findById.mockResolvedValue({ ...incident, categorySpecialty: 'climatizacion' });
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
@@ -219,7 +220,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
@@ -232,7 +233,7 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
     updateStatus.mockResolvedValue({ ...incident, status: 'Terminado' });
 
-    const result = await service.execute(incident.id, {
+    const result = await service.execute(incident.id, { expectedVersion: 1,
       specialistCode: 'TEC-ELEC-01',
       status: 'Terminado',
     });
@@ -246,24 +247,24 @@ describe('UpdateIncidentStatusService (CU-04 / QA-03)', () => {
     findByInstitutionalCode.mockResolvedValue(electricista);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it('responde 404 si el repositorio no devuelve el incidente actualizado', async () => {
+  it('responde 409 si el repositorio no devuelve el incidente actualizado', async () => {
     const { service, findByInstitutionalCode, findById, updateStatus } = setup();
     findById.mockResolvedValue(incident);
     findByInstitutionalCode.mockResolvedValue(electricista);
     updateStatus.mockResolvedValue(null);
 
     await expect(
-      service.execute(incident.id, {
+      service.execute(incident.id, { expectedVersion: 1,
         specialistCode: 'TEC-ELEC-01',
         status: 'En proceso',
       }),
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ statusCode: 409 });
   });
 });

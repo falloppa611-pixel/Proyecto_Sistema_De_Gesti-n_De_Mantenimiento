@@ -84,6 +84,7 @@ export function canTransition(from: IncidentStatus, to: IncidentStatus): boolean
 
 export interface Incident {
   id: string;
+  version: number;
   reporterId: string;
   reporterCode: string;
   reporterName: string;
@@ -122,6 +123,7 @@ export type IncidentListFilter =
 
 export interface UpdateIncidentStatusRecord {
   incidentId: string;
+  expectedVersion: number;
   newStatus: IncidentStatus;
   changedBy: string;
   previousStatus: IncidentStatus;
@@ -137,6 +139,7 @@ export interface CreateIncidentInput {
 }
 
 export interface UpdateIncidentStatusInput {
+  expectedVersion: unknown;
   specialistCode: unknown;
   status: unknown;
   justification: unknown;
