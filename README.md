@@ -229,6 +229,22 @@ medidos y falla si hay pérdida, duplicados o si supera 30 segundos.
 Es una prueba acotada de fallos de mensajería; no equivale al escenario de
 estrés QA-02 de 15 minutos. Ver [alcance y protocolo](docs/recuperacion.md).
 
+## Mediciones de carga y recursos
+
+Las mediciones formales de QA-01 y QA-02 están descritas en
+[docs/rendimiento.md](docs/rendimiento.md). Con el despliegue activo:
+
+```powershell
+npm run load:smoke
+npm run load:e2e -- --label baseline
+npm run stress:e2e -- --label baseline
+```
+
+La comprobación corta valida el protocolo; las siguientes duran diez y quince
+minutos respectivamente. Guardan resultados reales y CPU/memoria en
+reports/performance, sin sustituir las duraciones formales por la prueba corta.
+Se debe medir antes y después de una mejora para completar la evaluación.
+
 ## Sustitución de adaptador
 
 `INCIDENT_STORAGE=postgres` es el valor predeterminado. Para demostrar el

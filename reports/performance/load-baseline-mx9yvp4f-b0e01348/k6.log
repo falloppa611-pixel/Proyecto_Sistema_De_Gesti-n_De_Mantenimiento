@@ -1,0 +1,4 @@
+ Container sgm-performance-load-baseline-mx9yvp4f-b0e01348 Creating 
+ Container sgm-performance-load-baseline-mx9yvp4f-b0e01348 Created 
+{"level":"info","msg":"SGM_MEASUREMENT_START","source":"console","time":"2026-12-05T05:23:46Z"}
+k6 terminó: load-baseline-mx9yvp4f-b0e01348. El informe se evalúa junto con PostgreSQL y los recursos.

@@ -140,6 +140,16 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  k6:
+    image: grafana/k6:1.5.0
+    profiles: [tools]
+    user: "0:0"
+    environment:
+      K6_NO_USAGE_REPORT: "true"
+    volumes:
+      - ./scripts/k6:/scripts:ro
+      - ./reports:/results
+
 volumes:
   postgres_data:
   notifications_data:
