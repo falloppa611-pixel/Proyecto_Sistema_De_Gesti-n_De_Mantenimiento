@@ -46,6 +46,27 @@ describe('Permisos de notificaciones', () => {
     }
     expect(store.listForUser).toHaveBeenCalledTimes(1);
   });
+  it('filtra un incidente manteniendo la identidad de la sesión', async () => {
+    const { base, store } = await setup();
+    const response = await fetch(base + '/api/notifications?limit=25&incidentId=' + eventId,
+      { headers: { authorization: 'Bearer student' } });
+    expect(response.status).toBe(200);
+    expect(store.listForUser).toHaveBeenCalledWith(user.id, 25, eventId);
+  });
+  it('rechaza identificadores inválidos y parámetros repetidos antes de consultar', async () => {
+    const { base, store } = await setup();
+    for (const query of ['incidentId=invalid', 'incidentId=', 'incidentId=' + eventId + '&incidentId=' + eventId]) {
+      expect((await fetch(base + '/api/notifications?' + query,
+        { headers: { authorization: 'Bearer student' } })).status).toBe(400);
+    }
+    expect(store.listForUser).not.toHaveBeenCalled();
+  });
+  it('el filtro por incidente no permite elegir otro propietario', async () => {
+    const { base, store } = await setup();
+    expect((await fetch(base + '/api/notifications?recipientId=other&incidentId=' + eventId,
+      { headers: { authorization: 'Bearer student' } })).status).toBe(403);
+    expect(store.listForUser).not.toHaveBeenCalled();
+  });
   it('reserva el diagnóstico de entregas al administrador', async () => {
     const { base, store } = await setup();
     expect((await fetch(base + '/api/notifications/diagnostics/' + eventId, { headers: { authorization: 'Bearer student' } })).status).toBe(403);

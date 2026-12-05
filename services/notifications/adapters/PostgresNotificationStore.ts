@@ -15,10 +15,12 @@ export class PostgresNotificationStore implements NotificationStore {
     [notification.id, notification.recipientId, notification.incidentId, notification.incidentVersion,
       notification.eventType, notification.status, notification.message, notification.occurredAt, notification.createdAt]);
   }
-  async listForUser(userId: string, limit = 100): Promise<Notification[]> {
+  async listForUser(userId: string, limit = 100, incidentId?: string): Promise<Notification[]> {
     const result = await this.pool.query<Row>(`SELECT event_id, recipient_id, incident_id, incident_version,
       event_type, status, message, occurred_at, created_at FROM notifications WHERE recipient_id = $1
-      ORDER BY occurred_at DESC, incident_version DESC, event_id DESC LIMIT $2`, [userId, limit]);
+      ${incidentId === undefined ? '' : 'AND incident_id = $3'}
+      ORDER BY occurred_at DESC, incident_version DESC, event_id DESC LIMIT $2`,
+    incidentId === undefined ? [userId, limit] : [userId, limit, incidentId]);
     return result.rows.map(row => ({ id: row.event_id, recipientId: row.recipient_id, incidentId: row.incident_id,
       incidentVersion: row.incident_version, eventType: row.event_type, status: row.status, message: row.message,
       occurredAt: row.occurred_at, createdAt: row.created_at }));

@@ -23,7 +23,8 @@
     "load:e2e": "tsx scripts/performance.ts load",
     "load:smoke": "tsx scripts/performance.ts load --smoke",
     "stress:e2e": "tsx scripts/performance.ts stress",
-    "stress:smoke": "tsx scripts/performance.ts stress --smoke"
+    "stress:smoke": "tsx scripts/performance.ts stress --smoke",
+    "performance:compare": "tsx scripts/compare-performance.ts"
   },
   "devDependencies": {
     "@types/amqplib": "0.10.8",

@@ -420,6 +420,13 @@ paths:
           minimum: 1
           maximum: 500
           default: 100
+      - name: incidentId
+        in: query
+        description: Filtra un incidente dentro de las notificaciones del usuario autenticado. Un incidente ajeno
+          no revela avisos.
+        schema:
+          type: string
+          format: uuid
   /api/notifications/diagnostics/{eventId}:
     get:
       tags:

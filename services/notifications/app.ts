@@ -21,13 +21,21 @@ export function createNotificationApp(store: NotificationStore, identities: Iden
     if (request.query.recipientId !== undefined && request.query.recipientId !== actor.id) {
       next(new ForbiddenError('Solo puedes consultar tus propias notificaciones.')); return;
     }
+    let incidentId: string | undefined;
+    try {
+      if (request.query.incidentId !== undefined) incidentId = requiredUuid(request.query.incidentId, 'incidentId');
+    } catch (error) { next(error); return; }
+    let limit = 100;
     if (request.query.limit !== undefined) {
       const raw = request.query.limit;
       if (typeof raw !== 'string' || !/^\d{1,3}$/.test(raw) || Number(raw) < 1 || Number(raw) > 500) {
         next(new ValidationError('limit debe ser un entero entre 1 y 500.')); return;
       }
-      void store.listForUser(actor.id, Number(raw)).then(data => response.json({ data })).catch(next);
-    } else void store.listForUser(actor.id).then(data => response.json({ data })).catch(next);
+      limit = Number(raw);
+    }
+    const rows = incidentId !== undefined ? store.listForUser(actor.id, limit, incidentId)
+      : request.query.limit !== undefined ? store.listForUser(actor.id, limit) : store.listForUser(actor.id);
+    void rows.then(data => response.json({ data })).catch(next);
   });
   app.get('/api/notifications/diagnostics/:eventId', (request, response, next) => {
     const actor = response.locals.identity as AuthenticatedIdentity;

@@ -37,8 +37,9 @@ npm run load:smoke
 
 La comprobación corta dura 15 segundos más preparación y cierre. Valida el
 protocolo y sus umbrales, pero su informe marca `qualifiesAsFullScenario: false`.
-CI ejecuta esta comprobación para detectar errores de integración; un CI
-verde no demuestra por sí solo la prueba completa de diez minutos.
+El trabajo comparacion de CI ejecuta esta comprobación con la versión anterior
+y con la candidata en el mismo servidor. Un CI verde no demuestra por sí solo
+la prueba completa de diez minutos con la candidata.
 
 Después, medir la versión actual sin modificar su código ni configuración:
 
@@ -70,8 +71,9 @@ su duración; sus errores se informan por separado para evitar ocultarlos.
 
 La petición de avisos incluye incidentId. En la versión inicial 63c68ee el
 servicio devuelve hasta 500 avisos propios y el cliente busca el incidente
-en esa lista. El parámetro queda disponible para una futura consulta más
-selectiva; el protocolo debe mantenerse igual al comparar versiones.
+en esa lista. La mejora implementa ese filtro en SQL junto al usuario de sesión y crea
+un índice compuesto en la base de notificaciones. El script y los parámetros
+de carga se mantienen idénticos al comparar versiones.
 
 Los contadores de k6 se contrastan con PostgreSQL usando un identificador de
 ejecución único en la ubicación de cada reporte. Una diferencia entre
@@ -152,3 +154,34 @@ Referencias de las herramientas:
 - https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-vus/
 - https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/
 - https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/
+
+
+## Comparación en GitHub sin carga local
+
+El trabajo comparacion conserva como base el commit
+76cd87c8306fc751e190174761722bc17036039f, cuya lógica de avisos coincide con
+la versión usada para las mediciones completas. En un único servidor Linux
+crea otro checkout de esa versión, comprueba que scripts/k6/load.js sea
+idéntico al candidato y ejecuta quince segundos con cada una, 40 usuarios
+virtuales y las mismas versiones de herramientas. Detiene los contenedores
+entre fases, conservando sus volúmenes; después reconstruye la candidata.
+
+Se comparan versiones, máquina, configuración y resultados válidos. El
+indicador principal es bytes recibidos divididos por reportes aceptados: así
+no se presenta una caída del número de operaciones como ahorro. La hipótesis
+es reducir los datos leídos y transferidos al consultar un incidente. El
+resultado solo se aprueba si ambas ejecuciones cumplen los umbrales y se
+observa menor transferencia por reporte. Latencias, CPU/memoria y disponibilidad
+se muestran con sus valores reales, aunque no mejoren en la misma proporción.
+
+Los datos crecen y la caché del sistema operativo no se iguala entre fases.
+Es una comparación exploratoria corta, no una prueba de significancia ni una
+revalidación de diez minutos de la versión nueva. Los informes completos
+anteriores se conservan como evidencia de QA-01 y QA-02 de la versión base.
+
+El paso Comparar y publicar el resumen añade una tabla a la página de la
+ejecución. El artefacto comparacion-rendimiento conserva los dos informes,
+sus muestras, comparison.json y comparison.md durante 14 días. Guardar una
+copia junto a la entrega para conservar la comparación después de ese plazo.
+La computadora del usuario solo aplica y sube el código; la carga se genera
+en el servidor de GitHub, sin abrir Docker Desktop localmente.

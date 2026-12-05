@@ -59,8 +59,6 @@ jobs:
         run: npm run services:e2e
       - name: Verificar recuperacion tras interrupciones controladas
         run: npm run recovery:e2e
-      - name: Verificar el protocolo corto de carga con k6
-        run: npm run load:smoke
       - name: Mostrar registros si hay un fallo
         if: failure()
         run: docker compose logs --no-color --tail 100
@@ -72,6 +70,62 @@ jobs:
           path: |
             reports/*.json
             reports/performance/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Detener servicios
+        if: always()
+        run: docker compose down
+
+  comparacion:
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar la version candidata y su historial
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Instalar dependencias de la candidata
+        run: npm ci
+      - name: Preparar la version anterior a la mejora
+        run: git worktree add --detach ../sgm-before 76cd87c8306fc751e190174761722bc17036039f
+      - name: Comprobar que el generador no cambio
+        run: cmp scripts/k6/load.js ../sgm-before/scripts/k6/load.js
+      - name: Instalar dependencias de la version anterior
+        working-directory: ../sgm-before
+        run: npm ci
+      - name: Arrancar la version anterior en Docker
+        working-directory: ../sgm-before
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Medir antes durante quince segundos
+        working-directory: ../sgm-before
+        run: npm run load:smoke -- --label before
+      - name: Detener la version anterior conservando los datos
+        if: always()
+        working-directory: ../sgm-before
+        run: docker compose down
+      - name: Arrancar la version candidata con el mismo almacenamiento
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Medir despues durante quince segundos
+        run: npm run load:smoke -- --label after
+      - name: Comparar y publicar el resumen
+        run: npm run performance:compare -- ../sgm-before/reports/performance/latest-load-before-smoke.json reports/performance/latest-load-after-smoke.json
+      - name: Mostrar registros si hay un fallo
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+      - name: Guardar evidencia de comparacion
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: comparacion-rendimiento
+          path: |
+            reports/performance/
+            ../sgm-before/reports/performance/
           retention-days: 14
           if-no-files-found: warn
       - name: Detener servicios

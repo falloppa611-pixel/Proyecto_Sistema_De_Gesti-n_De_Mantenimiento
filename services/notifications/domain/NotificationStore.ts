@@ -7,6 +7,6 @@ export interface Notification {
 export interface DeliveryDiagnostic { eventId: string; deliveryCount: number; lastDeliveryAt: Date }
 export interface NotificationStore {
   save(notification: Notification): Promise<void>;
-  listForUser(userId: string, limit?: number): Promise<Notification[]>;
+  listForUser(userId: string, limit?: number, incidentId?: string): Promise<Notification[]>;
   diagnostic(eventId: string): Promise<DeliveryDiagnostic | null>;
 }

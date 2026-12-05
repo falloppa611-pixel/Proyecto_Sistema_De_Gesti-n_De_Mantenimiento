@@ -348,3 +348,15 @@ válidas registradas con usuario y tiempo.
   almacenamiento pendiente, entrega posterior y tiempos de recuperación.
 - Se conservan los resultados reales de carga, estrés y recuperación como
   mediciones separadas. Este incremento no añade resultados ficticios.
+
+
+## Evaluación completa de la versión base y mejora de consulta
+
+- Se publicaron en 76cd87c los informes locales completos de carga y estrés.
+- QA-01: 17.912 reportes persistidos, p95 de ciclo de 413 ms, p99 de 783,89 ms,
+  error de ciclo aproximado de 0,095%; disponibilidad de sondeo de 94%.
+- QA-02: 120 reportes En espera, sin errores; disponibilidad de sondeo 100%
+  y recuperación de estabilidad de 2.034 ms. Son escenarios diferentes.
+- Se implementa filtro de avisos por incidente y usuario, con índice compuesto.
+- La comparación antes/después se ejecuta por CI durante quince segundos por
+  versión, manteniendo sus limitaciones y sin sobrecargar el equipo local.

@@ -105,3 +105,14 @@ Los tiempos de recuperación y la carga todavía requieren medición real.
 El protocolo automatizado de interrupciones controladas está en
 docs/recuperacion.md y se ejecuta con npm run recovery:e2e. Sus resultados
 se registran al ejecutarlo; no reemplaza la prueba formal de estrés QA-02.
+
+
+## Mejora del costo de consulta
+
+El cliente de la prueba consulta avisos hasta observar el incidente creado.
+La versión base devuelve hasta 500 avisos propios aunque incluya incidentId.
+Se implementa ese filtro sin reemplazar la condición de propietario de sesión
+y se añade un índice por destinatario, incidente y orden temporal. El costo
+es mantener otro índice en cada escritura y almacenamiento adicional. La
+hipótesis de menor transferencia se verifica en el trabajo comparacion de CI;
+los tiempos de diez minutos de la versión nueva no se presuponen aprobados.

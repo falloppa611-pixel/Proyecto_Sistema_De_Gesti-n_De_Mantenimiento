@@ -21,7 +21,9 @@ módulos hexagonales, PostgreSQL y una API Express.
 - Contrato OpenAPI, colección Postman, pruebas y reglas de dependencias en CI.
 
 Se incorporan notificaciones con base propia, RabbitMQ, publicador de outbox
-y gateway NGINX. Los experimentos de carga y recuperación siguen por medir.
+y gateway NGINX. La versión base cuenta con informes completos de carga,
+estrés y recuperación en reports/. La consulta de avisos incorpora un filtro
+por incidente cuya comparación corta se ejecuta en GitHub Actions.
 Los documentos históricos de semana 5 describen la versión anterior.
 
 ## Requisitos
@@ -243,7 +245,11 @@ npm run stress:e2e -- --label baseline
 La comprobación corta valida el protocolo; las siguientes duran diez y quince
 minutos respectivamente. Guardan resultados reales y CPU/memoria en
 reports/performance, sin sustituir las duraciones formales por la prueba corta.
-Se debe medir antes y después de una mejora para completar la evaluación.
+El trabajo comparacion de GitHub Actions ejecuta dos mediciones de quince
+segundos, antes y después del filtro por incidente, en el mismo servidor.
+No requiere mantener Docker activo en la computadora del equipo. El artefacto
+comparacion-rendimiento contiene comparison.json, comparison.md y las medidas.
+Consulta [la evaluación y sus límites](docs/evaluacion.md).
 
 ## Sustitución de adaptador
 
