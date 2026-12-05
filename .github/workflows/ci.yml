@@ -118,14 +118,19 @@ jobs:
       - name: Mostrar registros si hay un fallo
         if: failure()
         run: docker compose logs --no-color --tail 100
+      - name: Reunir informes de comparacion dentro del repositorio
+        if: always()
+        run: |
+          mkdir -p reports/performance/before
+          if [ -d ../sgm-before/reports/performance ]; then
+            cp -R ../sgm-before/reports/performance/. reports/performance/before/
+          fi
       - name: Guardar evidencia de comparacion
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: comparacion-rendimiento
-          path: |
-            reports/performance/
-            ../sgm-before/reports/performance/
+          path: reports/performance/
           retention-days: 14
           if-no-files-found: warn
       - name: Detener servicios
