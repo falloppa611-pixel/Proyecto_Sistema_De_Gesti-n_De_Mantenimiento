@@ -2,7 +2,7 @@
 
 **Proyecto de Arquitectura de Software Semana 5.**
 
-Sistema para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado de cada reporte guardando un historial.
+Sistema para gestionar reportes de fallas de infraestructura, equipos, etc dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado de cada reporte guardando un historial.
 
 
 ## Qué incluye esta versión
@@ -154,29 +154,28 @@ Eso, o puedes manualmente colocar en lugar de `baseUrl`, `http://localhost:3000`
 | # | Petición | Qué demuestra |
 |---|---|---|
 | 01 | Health | Confirma que la API funciona. |
-| 02 | Validar estudiante | CU-01 con `EST-001`. |
-| 03 | Validar docente | CU-01 con `DOC-001`. |
-| 04 | Catálogo | QA-04: categorías y especialidades configurables. |
-| 05 | Crear incidente de electricidad | CU-02/CU-03: queda `Asignado` a `TEC-ELEC-01`. |
-| 06 | Crear incidente de higiene | QA-02: queda `En espera` porque `TEC-HIG-01` no está disponible. |
-| 07 | Listar incidentes | Listado general. |
-| 08 | Listar incidentes de TEC-ELEC-01 (Si es a otro cambia en specialistCode por el especialista que vas a buscar) | R-03: filtro por especialidad y asignación. |
-| 09 | Pasar incidente mas reciente a En proceso | CU-04. |
-| 10 | Pausar incidente con justificación | Justificación obligatoria para `Pausado`. |
-| 11 | Consultar historial | QA-03: historial de los cambios de estado. |
-| 12 | Contrato OpenAPI | `GET /openapi.yaml`. |
+| 02.X | Validar Usuario | CU-01 con `EST-001`, `DOC-001`, `PER-001`, `TEC-ELEC-01`. |
+| 03 | Catálogo | QA-04: categorías y especialidades configurables. |
+| 04 | Crear incidente de electricidad | CU-02/CU-03: queda `Asignado` a `TEC-ELEC-01`. |
+| 05 | Crear incidente de higiene | QA-02: queda `En espera` porque `TEC-HIG-01` no está disponible. |
+| 06 | Listar incidentes | Listado general. |
+| 07 | Listar incidentes de TEC-ELEC-01 (Si es a otro cambia en specialistCode por el especialista que vas a buscar) | R-03: filtro por especialidad y asignación. |
+| 08 | Pasar incidente mas reciente a En proceso | CU-04. |
+| 09 | Pausar incidente con justificación | Justificación obligatoria para `Pausado` o `Cancelado`. |
+| 10 | Consultar historial | QA-03: historial de los cambios de estado. |
+| 11 | Contrato OpenAPI | `GET /openapi.yaml`. |
 
-La petición **05** guarda automáticamente el `id` del incidente actual creado en la variable de colección `incidentId`, que usan después las peticiones **09**, **10** y **11**. Por eso la idea es ejecutar todo en orden, si se llega a hacer otro incidente, debes cambiar `incidentid` por el id de ese incidente.
+La petición **04** guarda automáticamente el `id` del incidente actual creado en la variable de colección `incidentId`, que usan después las peticiones **08**, **09** y **10**. Por eso la idea es ejecutar todo en orden, si se llega a hacer otro incidente, debes cambiar `incidentid` por el id de ese incidente.
 
 Si quieres ejecutar todo de una vez.
 
-1. Pulsa los tres puntos junto al nombre de la colección y dale a **Run collection**.
+1. Pulsa los tres puntos junto al nombre de la colección y dale a **Run**.
 2. Deja todas las peticiones seleccionadas y pulsa **Run**.
-3. Revisa la pestaña **Test Results**: la petición 05 valida el código `201` y que el estado sea `Asignado`.
+3. Revisa que la petición 05 de el código 201 y diga que quedó asignado.
 
 ### 5. Mantener la colección alineada con el contrato
 
-Si cambia `docs/openapi.yaml`, puedes importar el contrato directamente en Postman (**Import → File**) o generar una colección nueva desde `http://localhost:3000/openapi.yaml`. La colección incluida sigue siendo la referencia de los flujos manuales.
+Si cambia `docs/openapi.yaml`, puedes importar el contrato directamente en Postman (Import => File) o generar una colección nueva desde `http://localhost:3000/openapi.yaml`. 
 
 ## Pruebas manuales con PowerShell
 
@@ -222,7 +221,7 @@ $incidentId = $response.data.id
 
 La respuesta debe tener `status = "Asignado"`, `assignedSpecialistCode = "TEC-ELEC-01"` y una `notificationMessage` interna.
 
-### 4. Crear un reporte que queda En espera
+### 4. Crear un reporte que quede En espera
 
 ```powershell
 $body = @{
@@ -262,7 +261,7 @@ Invoke-RestMethod -Method Patch `
   -Body $body
 ```
 
-Para pausar o cancelar se exige `justification`:
+Para pausar o cancelar se exige justification:
 
 ```powershell
 $body = @{
@@ -277,7 +276,7 @@ Invoke-RestMethod -Method Patch `
   -Body $body
 ```
 
-Un técnico de otra especialidad, o que no sea el asignado, recibe `403 Forbidden`.
+Un técnico no asignado da `403 Forbidden`.
 
 ### 7. Consultar el historial
 
@@ -285,7 +284,6 @@ Un técnico de otra especialidad, o que no sea el asignado, recibe `403 Forbidde
 Invoke-RestMethod -Uri "http://localhost:3000/api/incidents/$incidentId/history"
 ```
 
-También puedes hacer estas mismas pruebas con Postman siguiendo la sección [Pruebas manuales con Postman](#pruebas-manuales-con-postman).
 
 ## Pruebas automatizadas
 
@@ -299,36 +297,35 @@ Las pruebas se organizan por nivel:
 | Nivel | Archivos | Qué comprueba |
 |---|---|---|
 | Dominio | `tests/domain/` | Cálculo de prioridad, justificación, transiciones y enums. |
-| Aplicación | `tests/application/` | CU-01 a CU-04, éxitos y errores, sin Express ni PostgreSQL real. |
-| Persistencia | `tests/persistence/` | SQL parametrizado y mapeo de filas con `Pool` simulado. |
+| Aplicación | `tests/application/` | CU-01 a CU-04, éxitos y errores. |
+| Persistencia | `tests/persistence/` | SQL y mapeo de filas con `Pool` simulado. |
 | HTTP | `tests/SgmApi.test.ts` | Flujos completos, códigos `200`, `201`, `400`, `401`, `403`, `404` y publicación de `/openapi.yaml`. |
 
-Las pruebas HTTP usan repositorios en memoria para ejecutarse sin Docker. La comprobación con PostgreSQL real se realiza con los ejemplos de PowerShell o la colección Postman.
 
 ## Reglas y trazabilidad
 
 | Driver | Implementación | Evidencia |
 |---|---|---|
-| R-01: respuesta < 3 s | Flujo síncrono con pocas consultas; sin servicios externos. | Pruebas HTTP funcionales; medición de carga pendiente. |
+| R-01: respuesta < 3 s | Flujo con pocas consultas,sin servicios externos. | Pruebas HTTP funcionales. |
 | R-02: solo usuarios validados reportan | `ValidateUserService` y verificación del reportante en `CreateIncidentService`. | `tests/application/ValidateUserService.test.ts`, `CreateIncidentService.test.ts`. |
-| R-03: técnico solo ve/actualiza su especialidad | Filtro en `ListIncidentsService` y control de permisos en `UpdateIncidentStatusService`. | Pruebas de aplicación y HTTP con `403`. |
-| R-04: base de datos simulada | Datos semilla en `db/init/001_create_sgm.sql`. | Usuarios `EST-001`, `DOC-001`, técnicos y admin. |
+| R-03: técnico solo ve y/o actualiza dependiendo de su especialidad | Filtro en `ListIncidentsService` y control de permisos en `UpdateIncidentStatusService`. | Pruebas de aplicación y HTTP que da `403`. |
+| R-04: base de datos simulada | Datos iniciales de ejemplo en `db/init/001_create_sgm.sql`. | Usuarios: estudiante, docente, personal, técnicos y admin. |
 | R-05: notificaciones internas | `notificationMessage` dentro de la respuesta JSON. | `POST /api/incidents`. |
-| R-06: opciones suficientes para clasificar | Catálogo de categorías/subcategorías y cálculo de prioridad. | `GET /api/catalog`, `calculatePriority`. |
+| R-06: opciones suficientes para clasificar | Catálogo de categorías, subcategorías y cálculo de prioridad. | `GET /api/catalog`, `calculatePriority`. |
 | R-07: técnicos actualizan estados | `PATCH /api/incidents/:id/status` e historial. | `UpdateIncidentStatusService`, `incident_history`. |
-| QA-01: rendimiento | Flujo de creación y asignación en una sola operación. | Prueba funcional; prueba de carga de 40 usuarios pendiente. |
+| QA-01: rendimiento | Flujo de creación y asignación en una sola operación. | Prueba funcional, prueba de carga de 40 usuarios pendiente. |
 | QA-02: disponibilidad | Estado `En espera` cuando no hay técnico disponible. | `TEC-HIG-01` con `is_available = false`. |
 | QA-03: seguridad y auditoría | `403` para técnicos ajenos y registro en `incident_history`. | Pruebas de `403` e historial. |
 | QA-04: modificabilidad del catálogo | Categorías y especialidades en base de datos. | `GET /api/catalog`, tabla `categories`. |
-| QA-05: usabilidad | Contrato claro y validaciones con mensajes descriptivos. | `docs/openapi.yaml`; prueba con usuarios pendiente. |
+| QA-05: usabilidad | Contrato claro y validaciones con mensajes descriptivos. | `docs/openapi.yaml`, prueba con usuarios pendiente. |
 
 ## Estructura del proyecto
 
 ```text
 SGM/
 ├─ src/
-│  ├─ domain/          Entidades, reglas, errores y contratos de repositorio
 │  ├─ application/     Servicios de casos de uso y validaciones
+│  ├─ domain/          Entidades, reglas, errores y contratos de repositorio
 │  ├─ persistence/     Repositorios PostgreSQL
 │  ├─ presentation/    Rutas, controladores y manejo de errores HTTP
 │  ├─ app.ts           Composición de dependencias y rutas
@@ -337,7 +334,7 @@ SGM/
 │  ├─ domain/
 │  ├─ application/
 │  ├─ persistence/
-│  ├─ helpers/         Repositorios en memoria para pruebas HTTP
+│  ├─ helpers/         Repositorios en memoria para las pruebas HTTP
 │  └─ SgmApi.test.ts
 ├─ db/init/001_create_sgm.sql
 ├─ docs/
@@ -345,7 +342,6 @@ SGM/
 │  ├─ bitacora.md
 │  ├─ contexto.md
 │  ├─ semana-5.md
-│  ├─ github.md
 │  └─ postman/SGM.postman_collection.json
 ├─ compose.yaml
 ├─ package.json
@@ -358,16 +354,16 @@ SGM/
 - [`docs/semana-5.md`](docs/semana-5.md): recorrido de implementación y estrategia de pruebas.
 - [`docs/bitacora.md`](docs/bitacora.md): incrementos, drivers, archivos y pendientes.
 - [`docs/openapi.yaml`](docs/openapi.yaml): contrato de la API.
-- [`docs/github.md`](docs/github.md): publicación y trabajo con el repositorio.
+- [`docs/postman/SGM_postman.json`](docs/postman/SGM_postman.json): Archivo para importar a postman para las pruebas.
 
 ## Solución de problemas
 
 | Problema | Causa probable | Solución |
 |---|---|---|
-| `ECONNREFUSED` al iniciar la API | PostgreSQL no está levantado. | `docker compose up -d db` y revisar `docker compose ps`. |
-| Las tablas del SGM no aparecen | El volumen conserva la base anterior. | `docker compose down -v` y `docker compose up -d db`. |
+| `ECONNREFUSED` al iniciar la API | PostgreSQL no está activo. | `docker compose up -d db` y revisar `docker compose ps`. |
+| Las tablas del SGM no aparecen | Puede que haya una base anterior | `docker compose down -v` y `docker compose up -d db`. |
 | Puerto 3000 ocupado | Otro proceso usa el puerto. | Cambiar `PORT` en `.env`. |
-| Puerto 5432 ocupado por el contenedor anterior | La plantilla de reservas dejó `arquitectura-semana5-db` en ejecución. | `docker rm -f arquitectura-semana5-db` y luego `docker compose up -d db`. |
+| Puerto 5432 ocupado | puede ser otro contenedor ejecutado o el propio PotsgreSQL en ciertos casos | `docker rm -f xxx-db`, o abir services.msc, detener PostgreSQL y luego `docker compose up -d db`. |
 | `npm ci` falla | `package-lock.json` desactualizado. | Ejecutar `npm install` y volver a `npm ci`. |
 | `403` al actualizar un incidente | El técnico no es el asignado o no coincide la especialidad. | Usar el `assignedSpecialistCode` que devolvió la creación. |
 
