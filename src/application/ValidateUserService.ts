@@ -3,10 +3,7 @@ import { UserRepository } from '../domain/repositories';
 import { InstitutionalUser, isUserRole, USER_ROLES } from '../domain/user';
 import { ensureObject, rejectUnexpectedFields, requiredText } from './validation';
 
-/**
- * CU-01: validar que el usuario pertenece a la institución y que el rol
- * declarado coincide con el registrado en la base de datos simulada (R-02, R-04).
- */
+
 export class ValidateUserService {
   constructor(private readonly users: UserRepository) {}
 

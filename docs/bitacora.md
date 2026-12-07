@@ -1,4 +1,4 @@
-# Bitácora de incrementos y cambios — SGM
+# Bitácora del proyecto — SGM
 
 ## Datos del equipo
 
@@ -6,237 +6,110 @@
 - **Asignatura:** Arquitectura de Software — Paralelo A.
 - **Integrantes:** Emily Estefanía Buñay Pérez, Patricio Alexander Vélez Rodríguez, Luis Alfredo Marcillo Cedeño.
 - **Docente:** Jorge Francois Fernández Rivadeneira.
-- **Repositorio del equipo:** https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento.git
-- **Fecha de este incremento:** 2026-12-04.
+- **Repositorio:** https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento.git
 
+---
 
-## Resumen del incremento
+## Criterio 1 — Contexto, drivers y escenarios de calidad
 
-Se transformó la plantilla de reservas en un monolito en capas para el SGM. Se implementaron los cuatro casos de uso primarios, el contrato OpenAPI, la base de datos PostgreSQL con datos semilla, las pruebas automatizadas y la documentación de trazabilidad.
+### Parte 1 — Identificación del contexto y drivers iniciales
+- **Fecha:** 15-11-2026
+- **Integrantes presentes:** Emily Buñay, Patricio Vélez, Luis Marcillo.
+- **Actividad realizada:** Definición del problema, alcance del prototipo, restricciones (`R-01` a `R-07`) y casos de uso primarios (`CU-01` a `CU-04`).
+- **Decisiones tomadas:**
+  - Usar una base de datos simulada para validar usuarios institucionales (**R-04**).
+  - Mostrar notificaciones solo dentro de la respuesta del sistema, sin envío de correos ni SMS (**R-05**).
+  - Exigir respuesta menor a 3 segundos al registrar y asignar un reporte (**R-01**).
+- **Dudas pendientes en esa etapa:** Validar con el personal de mantenimiento (`F-04`) el catálogo real de fallas, prioridades y manejo de casos sin técnico disponible.
+
+### Parte 2 — Escenarios de calidad, árbol de utilidad y priorización
+- **Fecha:** 22-11-2026
+- **Integrantes presentes:** Emily Buñay, Patricio Vélez, Luis Marcillo.
+- **Actividad realizada:** Se completó la consulta al personal de la institución (`F-04`), se construyó el árbol de utilidad y se especificaron los 5 escenarios de calidad (`QA-01` a `QA-05`).
+- **Decisiones tomadas:**
+  - Priorizar **Seguridad (`QA-03`)** y **Rendimiento (`QA-01`)** como críticos.
+  - Exigir registro de fecha/hora en cada cambio de estado y justificación obligatoria al pausar o cancelar un incidente (**CU-04**).
+  - Mantener el catálogo de categorías separado del código de asignación para poder ampliarlo sin reprogramar (**QA-04**).
+
+---
+
+## Semana 5 (Criterio 2) — Implementación del monolito en capas, OpenAPI y pruebas
+
+### Resumen de estado actual
 
 | Elemento | Estado |
 |---|---|
-| CU-01 Validar usuario institucional | Implementado y probado. |
-| CU-02 Crear y enviar reporte | Implementado y probado. |
-| CU-03 Asignar especialista automáticamente | Implementado y probado. |
-| CU-04 Actualizar estado del incidente | Implementado y probado. |
-| Contrato OpenAPI 3.0.3 | Implementado y publicado en `/openapi.yaml`. |
-| Pruebas Vitest | 64 pruebas en 11 archivos, todas en verde. |
-| Compilación TypeScript | `npm run build` sin errores. |
-| Pruebas de carga y usabilidad | Pendientes de ejecución formal. |
-
-## Incremento 1 — Modelo de dominio, base de datos y composición
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** R-04 (base simulada), QA-04 (catálogo configurable).
-- **Objetivo:** sustituir el modelo de reservas por el modelo del SGM y dejar preparada la arquitectura en capas.
-
-### Cambios realizados
-
-- Se reemplazó la tabla `reservations` por `users`, `categories`, `incidents` e `incident_history` en `db/init/001_create_sgm.sql`.
-- Se agregaron datos semilla: estudiante, docente, personal, dos técnicos disponibles, un técnico no disponible y un administrador.
-- Se agregaron categorías de Electricidad, Climatización, Higiene e Infraestructura con sus subcategorías, especialidades y prioridad por defecto.
-- Se crearon las entidades y reglas puras en `src/domain/`:
-  - `user.ts`: roles institucionales.
-  - `category.ts`: categorías y prioridad por defecto.
-  - `incident.ts`: gravedad, prioridad, estados, transiciones, justificación y cálculo de prioridad.
-  - `errors.ts`: errores de dominio con código HTTP.
-  - `repositories.ts`: contratos de persistencia.
-- Se definieron las interfaces de repositorio en el dominio para mantener dependencias descendentes.
-- Se actualizaron `package.json`, `compose.yaml` y el nombre del workspace.
-
-### Archivos principales
-
-`db/init/001_create_sgm.sql`, `src/domain/*.ts`, `compose.yaml`, `package.json`, `sgm.code-workspace`.
-
-### Pruebas ejecutadas
-
-- `npm run build`: correcto.
-- `tests/domain/incident.test.ts`: 5 pruebas de reglas de prioridad, justificación y transiciones.
-- `tests/persistence/PostgresUserRepository.test.ts`, `PostgresCategoryRepository.test.ts`: SQL parametrizado y mapeo de filas.
-
-### Resultado
-
-Modelo de datos y dominio listos para conectar los casos de uso.
-
-### Pendientes
-
-- Reiniciar el volumen de Docker si existía la base anterior (`docker compose down -v`).
-- Validar el catálogo definitivo con el responsable de mantenimiento (F-04).
-
-## Incremento 2 — CU-01: validación de usuarios institucionales
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** CU-01, R-02, R-04.
-- **Objetivo:** validar que el código institucional existe y que el rol declarado coincide con el registrado.
-
-### Cambios realizados
-
-- `ValidateUserService`: valida cuerpo, código y rol; consulta el repositorio y distingue entre usuario inexistente (`404`) y rol incorrecto (`401`).
-- `PostgresUserRepository`: búsqueda por código institucional con SQL parametrizado.
-- `AuthController` y `authRoutes`: exponen `POST /api/auth/validate`.
-- Se documentó la operación en OpenAPI.
-
-### Archivos principales
-
-`src/application/ValidateUserService.ts`, `src/application/validation.ts`, `src/persistence/PostgresUserRepository.ts`, `src/presentation/AuthController.ts`, `src/presentation/authRoutes.ts`, `docs/openapi.yaml`.
-
-### Pruebas ejecutadas
-
-- `tests/application/ValidateUserService.test.ts`: 5 pruebas (éxito, 404, 401, rol inválido, campos inválidos).
-- `tests/SgmApi.test.ts`: validación HTTP con `200`, `404` y `401`.
-
-### Resultado
-
-CU-01 operativo y trazado en el contrato.
-
-### Pendientes
-
-- Ninguno funcional para el alcance del prototipo.
-
-## Incremento 3 — CU-02 y CU-03: creación de reportes y asignación automática
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** CU-02, CU-03, R-01, R-05, QA-01, QA-02.
-- **Objetivo:** registrar un incidente, clasificarlo y asignar automáticamente un técnico disponible o dejarlo en espera.
-
-### Cambios realizados
-
-- `CreateIncidentService`: valida campos obligatorios, verifica reportante y categoría, calcula la prioridad final y busca un técnico disponible por especialidad.
-- Se implementó `calculatePriority` en el dominio: la prioridad final es el mayor valor entre la gravedad reportada y la prioridad por defecto de la categoría.
-- Si hay técnico: estado `Asignado`, especialista y `notificationMessage` con el nombre del técnico.
-- Si no hay técnico: estado `En espera`, `assignedSpecialistId = null` y notificación interna.
-- `PostgresCategoryRepository`: lectura del catálogo.
-- `PostgresIncidentRepository`: inserción de incidentes con SQL parametrizado.
-- `CatalogController` y `catalogRoutes`: exponen `GET /api/catalog`.
-- `IncidentController` y `incidentRoutes`: exponen `POST /api/incidents` y `GET /api/incidents`.
-
-### Archivos principales
-
-`src/application/CreateIncidentService.ts`, `src/application/ListCatalogService.ts`, `src/application/ListIncidentsService.ts`, `src/persistence/PostgresCategoryRepository.ts`, `src/persistence/PostgresIncidentRepository.ts`, `src/presentation/CatalogController.ts`, `src/presentation/IncidentController.ts`, `src/presentation/incidentRoutes.ts`.
-
-### Pruebas ejecutadas
-
-- `tests/application/CreateIncidentService.test.ts`: 7 pruebas (asignación, espera, prioridad por gravedad, campos inválidos, campos adicionales, reportante inexistente, categoría inexistente).
-- `tests/application/ListCatalogService.test.ts`: 1 prueba.
-- `tests/application/ListIncidentsService.test.ts`: 5 pruebas de filtro por especialidad y permisos.
-- `tests/persistence/PostgresCategoryRepository.test.ts` y `PostgresIncidentRepository.test.ts`.
-- `tests/SgmApi.test.ts`: creación asignada, creación en espera, `400`, `404` y flujo completo.
-
-### Resultado
-
-CU-02 y CU-03 operativos. La rama de espera se verificó con la categoría Higiene y el técnico `TEC-HIG-01` no disponible.
-
-### Pendientes
-
-- Ejecutar la prueba de carga de QA-01 (40 solicitudes simultáneas) y la prueba de estrés de QA-02 (120 reportes en 2 minutos).
-- Definir si un técnico debe marcarse como no disponible al recibir un caso o si puede tener varios incidentes asignados.
-
-## Incremento 4 — CU-04: actualización de estado e historial auditable
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** CU-04, R-03, R-07, QA-03.
-- **Objetivo:** permitir que solo el técnico asignado y de la especialidad actualice el estado, exigiendo justificación en pausa/cancelación y registrando auditoría.
-
-### Cambios realizados
-
-- `UpdateIncidentStatusService`: valida UUID, especialista, estado, justificación y transición; verifica asignación y especialidad; responde `403` cuando corresponde.
-- Regla de justificación obligatoria para `Pausado` y `Cancelado`.
-- `PostgresIncidentRepository.updateStatus`: actualiza el incidente e inserta el historial en una sola sentencia SQL con CTE.
-- `GetIncidentHistoryService`: devuelve el historial con usuario, fecha, hora y estados.
-- `PATCH /api/incidents/:id/status` y `GET /api/incidents/:id/history`.
-
-### Archivos principales
-
-`src/application/UpdateIncidentStatusService.ts`, `src/application/GetIncidentHistoryService.ts`, `src/domain/incident.ts`, `src/persistence/PostgresIncidentRepository.ts`, `src/presentation/IncidentController.ts`, `src/presentation/incidentRoutes.ts`.
-
-### Pruebas ejecutadas
-
-- `tests/application/UpdateIncidentStatusService.test.ts`: 13 pruebas (éxito, pausa con justificación, cierre directo, falta de justificación, estados inválidos, UUID inválido, campos adicionales, 404, 403 por técnico inexistente/no técnico/ajeno/especialidad, estado terminal, transición sin efecto).
-- `tests/application/GetIncidentHistoryService.test.ts`: 3 pruebas.
-- `tests/persistence/PostgresIncidentRepository.test.ts`: actualización con historial y consulta de historial.
-- `tests/SgmApi.test.ts`: flujo completo, `403`, `400`, `404` e historial.
-
-### Resultado
-
-CU-04 operativo con control de acceso y auditoría.
-
-### Pendientes
-
-- Ejecutar la prueba automatizada de seguridad de QA-03 con 100 intentos no autorizados.
-- Validar con mantenimiento los motivos de pausa/cancelación más frecuentes.
-
-## Incremento 5 — Contrato OpenAPI y pruebas HTTP
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** todos los flujos, requisito de contrato de API.
-- **Objetivo:** alinear el contrato con la implementación y verificar los códigos de respuesta.
-
-### Cambios realizados
-
-- `docs/openapi.yaml` describe las 7 rutas, parámetros, cuerpos, esquemas, ejemplos y respuestas `200`, `201`, `400`, `401`, `403`, `404` y `500`.
-- `GET /openapi.yaml` publica el contrato desde la API.
-- `tests/SgmApi.test.ts` levanta Express con repositorios en memoria y prueba los flujos de extremo a extremo.
-
-### Archivos principales
-
-`docs/openapi.yaml`, `src/app.ts`, `tests/SgmApi.test.ts`, `tests/helpers/fakes.ts`.
-
-### Pruebas ejecutadas
-
-- `tests/SgmApi.test.ts`: 12 pruebas.
-- Verificación de sintaxis YAML con `yaml.safe_load`: correcta.
-- `npm test`: 64 pruebas en 11 archivos, todas en verde.
-
-### Resultado
-
-Contrato publicado y alineado con la implementación.
-
-### Pendientes
-
-- Importar el contrato en Swagger Editor y revisar visualmente los ejemplos antes de la entrega.
-
-## Incremento 6 — Documentación, Postman y cierre
-
-- **Fecha:** 2026-12-04.
-- **Drivers atendidos:** entregables de documentación y reproducibilidad.
-- **Objetivo:** dejar instrucciones claras de instalación, ejecución, pruebas y ejemplos de uso.
-
-### Cambios realizados
-
-- README con arquitectura, puesta en marcha, endpoints, datos semilla, ejemplos PowerShell, pruebas y solución de problemas.
-- `docs/contexto.md` con problema, interesados, alcance, restricciones y casos de uso.
-- `docs/semana-5.md` con el recorrido de implementación y la estrategia de pruebas.
-- `docs/github.md` adaptado al proyecto SGM.
-- Colección Postman en `docs/postman/SGM.postman_collection.json`.
-
-### Pruebas ejecutadas
-
-- `npm run build`: correcto.
-- `npm test`: 64/64 pruebas en verde.
-
-### Resultado
-
-Documentación reproducible y ejemplos para la revisión del docente.
-
-### Publicación
-
-- Proyecto publicado en GitHub: rama `main`, commit `58583b5`.
-
-### Pendientes
-
-- Ejecutar las pruebas de carga, estrés y usabilidad pendientes.
-- Validar el catálogo y los flujos con el personal de mantenimiento (F-04).
-
-## Registro de pruebas
-
-| Fecha | Comando | Resultado |
+| CU-01 Validar usuario institucional | Implementado y probado |
+| CU-02 Crear y enviar reporte | Implementado y probado |
+| CU-03 Asignar especialista automáticamente | Implementado y probado |
+| CU-04 Actualizar estado del incidente | Implementado y probado |
+| Contrato OpenAPI 3.0.3 (`docs/openapi.yaml`) | Implementado y publicado en `/openapi.yaml` |
+| Pruebas automatizadas (Vitest) | 64 pruebas en 11 archivos pasando |
+| Compilación TypeScript (`npm run build`) | Sin errores |
+
+### Incremento 1 — Base de datos y capa de dominio
+- **Fecha:** 04-12-2026
+- **Drivers atendidos:** `R-04`, `QA-04`, `CU-01` a `CU-04`.
+- **Cambios realizados:**
+  - Se reemplazó el esquema de reservas por las tablas `users`, `categories`, `incidents` e `incident_history` en `db/init/001_create_sgm.sql` con datos semilla.
+  - Se definieron las entidades, errores de dominio y reglas puras en `src/domain/` (`user.ts`, `category.ts`, `incident.ts`, `errors.ts`, `repositories.ts`).
+- **Pruebas ejecutadas:** `npm run build` y `tests/domain/incident.test.ts` (5 pruebas).
+- **Resultado:** Modelo de dominio y base de datos listos sin dependencias hacia Express o PostgreSQL.
+
+### Incremento 2 — CU-01: Validación de usuario institucional
+- **Fecha:** 04-12-2026
+- **Drivers atendidos:** `CU-01`, `R-02`, `R-04`.
+- **Cambios realizados:** Se implementaron `ValidateUserService`, `PostgresUserRepository`, `AuthController` y `authRoutes` para exponer `POST /api/auth/validate` (`200` si coincide código y rol, `401` si el rol no coincide, `404` si no existe).
+- **Pruebas ejecutadas:** `tests/application/ValidateUserService.test.ts` (5 pruebas) y pruebas HTTP en `tests/SgmApi.test.ts`.
+- **Resultado:** Flujo operativo y documentado en OpenAPI.
+
+### Incremento 3 — CU-02 y CU-03: Creación de reportes y asignación automática
+- **Fecha:** 04-12-2026
+- **Drivers atendidos:** `CU-02`, `CU-03`, `R-01`, `R-05`, `QA-01`, `QA-02`, `QA-04`.
+- **Cambios realizados:**
+  - Se implementaron `CreateIncidentService`, `ListCatalogService`, `ListIncidentsService`, `PostgresCategoryRepository`, `PostgresIncidentRepository` y sus controladores/rutas (`GET /api/catalog`, `POST /api/incidents`, `GET /api/incidents`).
+  - Se calcula la prioridad final y se asigna automáticamente un técnico disponible; si no hay ninguno (`TEC-HIG-01` con `is_available = false`), el reporte queda en estado `En espera` con notificación interna en el JSON.
+- **Pruebas ejecutadas:** `tests/application/CreateIncidentService.test.ts`, `ListCatalogService.test.ts`, `ListIncidentsService.test.ts` y `tests/persistence/`.
+- **Resultado:** Creación, clasificación, asignación automática y cola de espera funcionando.
+
+### Incremento 4 — CU-04: Actualización de estado e historial auditable
+- **Fecha:** 04-12-2026
+- **Drivers atendidos:** `CU-04`, `R-03`, `R-07`, `QA-03`.
+- **Cambios realizados:**
+  - Se implementaron `UpdateIncidentStatusService` y `GetIncidentHistoryService` (`PATCH /api/incidents/:id/status` y `GET /api/incidents/:id/history`).
+  - Se valida que solo el técnico asignado y de la misma especialidad pueda cambiar el estado (`403` si no cumple), se exige `justification` para `Pausado` y `Cancelado`, y se registra el historial con fecha, hora y usuario mediante CTE en PostgreSQL.
+- **Pruebas ejecutadas:** `tests/application/UpdateIncidentStatusService.test.ts` (13 pruebas), `GetIncidentHistoryService.test.ts` (3 pruebas) y `tests/SgmApi.test.ts`.
+- **Resultado:** Control de acceso por especialidad y auditoría verificados.
+
+### Incremento 5 — Contrato OpenAPI y pruebas HTTP completas
+- **Fecha:** 04-12-2026
+- **Drivers atendidos:** Contrato de API y verificación integral.
+- **Cambios realizados:** Se completó `docs/openapi.yaml` (OpenAPI 3.0.3) alineado con los 8 endpoints implementados y se publicó en `GET /openapi.yaml`. Se completó `tests/SgmApi.test.ts` con repositorios en memoria (`tests/helpers/fakes.ts`).
+- **Pruebas ejecutadas:** `npm test` (64 pruebas en 11 archivos aprobadas) y `npm run build`.
+- **Resultado:** Contrato y pruebas alineados con la implementación.
+
+### Incremento 6 — Ajustes finales, datos semilla y documentación para Postman
+- **Fecha:** 06-12-2026
+- **Drivers atendidos:** `R-04`, `QA-04`, reproducibilidad y entrega en GitHub.
+- **Cambios realizados:**
+  - Se agregó el técnico `TEC-ELEC-02` (Alfonso Velez, especialidad `infraestructura`) en `db/init/001_create_sgm.sql` y se validó el reinicio limpio del volumen Docker.
+  - Se verificaron los flujos completos en Postman con `docs/postman/SGM.postman_collection.json` (incluyendo errores `400` sin justificación y `403` por técnico ajeno).
+  - Se actualizó `README.md` con el índice de pruebas, la guía detallada de importación/uso de Postman y la descripción simplificada de la arquitectura.
+- **Pruebas ejecutadas:** Pruebas manuales en Postman (peticiones `01` a `12`), `npm test` y `npm run build`.
+- **Resultado:** Sistema listo para publicar en la rama `main` del repositorio del equipo.
+
+---
+
+## Trazabilidad rápida con drivers
+
+| Driver | Dónde está implementado | Evidencia |
 |---|---|---|
-| 2026-12-04 | `npm run build` | Compilación TypeScript sin errores. |
-| 2026-12-04 | `npm test` | 11 archivos, 64 pruebas aprobadas. |
-| 2026-12-04 | `python -c "import yaml; yaml.safe_load(...)"` | `docs/openapi.yaml` es YAML válido. |
+| `CU-01`, `R-02`, `R-04` | `ValidateUserService` + tabla `users` | `POST /api/auth/validate` y pruebas unitarias/HTTP |
+| `CU-02`, `CU-03`, `R-01`, `R-05`, `QA-02` | `CreateIncidentService` + `notificationMessage` | `POST /api/incidents` (estados `Asignado` y `En espera`) |
+| `CU-04`, `R-03`, `R-07`, `QA-03` | `UpdateIncidentStatusService` + `incident_history` | `PATCH /api/incidents/:id/status` (`403` y auditoría) |
+| `QA-04`, `R-06` | Tabla `categories` + `ListCatalogService` | `GET /api/catalog` |
 
-## Trazabilidad con drivers
+## Pendientes para etapas posteriores
 
 | Driver | Incremento | Archivos / evidencia |
 |---|---|---|
@@ -283,3 +156,6 @@ Documentación reproducible y ejemplos para la revisión del docente.
   - Ejecución completa de la suite automatizada con Vitest (`npm test`), confirmando **64 pruebas aprobadas en 11 archivos** sin errores de compilación TypeScript.
   - Verificación funcional de las **12 peticiones de la colección Postman** (`docs/postman/SGM.postman_collection.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
   - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`
+1. Ejecutar pruebas formales de carga y estrés (`QA-01` con 40 usuarios simultáneos y `QA-02` con 120 envíos en 2 minutos).
+2. Ejecutar pruebas de usabilidad con usuarios representativos (`QA-05`).
+3. Validar con mantenimiento si un técnico pasa a no disponible automáticamente al recibir un caso o puede atender varios en paralelo.

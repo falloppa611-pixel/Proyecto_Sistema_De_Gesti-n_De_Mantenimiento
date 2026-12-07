@@ -1,24 +1,26 @@
 # SGM — Sistema de Gestión de Mantenimiento
 
-Monolito en capas para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado con historial auditable.
+**Proyecto de Arquitectura de Software Semana 5.**
 
-Proyecto del **Criterio 2 del RdA 1 — Semana 5** de Arquitectura de Software.
+Sistema para gestionar reportes de fallas de infraestructura y equipos dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado de cada reporte guardando un historial.
+
 
 ## Qué incluye esta versión
 
-- **CU-01:** validación de usuarios institucionales con base de datos simulada.
+- **CU-01:** validación de usuarios institucionales con una base de datos simulada.
 - **CU-02:** creación de reportes con ubicación, categoría, gravedad y descripción.
-- **CU-03:** clasificación, cálculo de prioridad y asignación automática de técnicos; estado `En espera` cuando no hay disponibilidad.
+- **CU-03:** clasificación, cálculo de prioridad y asignación automática de técnicos añadiendo un  estado de `En espera` cuando no hay técnicos disponibles.
 - **CU-04:** actualización de estado por parte del técnico asignado, con justificación obligatoria para `Pausado` y `Cancelado`.
-- Historial auditable de cambios de estado con fecha, hora y usuario.
-- Contrato **OpenAPI 3.0.3** publicado en `docs/openapi.yaml` y servido en `GET /openapi.yaml`.
-- Pruebas automatizadas con **Vitest**: dominio, servicios de aplicación, repositorios y flujos HTTP.
+- Historial de cambios de estado con fecha, hora y usuario.
+- Contrato OpenAPI 3.0.3 en `docs/openapi.yaml` y servido en `GET /openapi.yaml`.
+- Pruebas automatizadas con Vitest: dominio, servicios de aplicación, repositorios y flujos HTTP.
 - Bitácora de incrementos y trazabilidad con los drivers del proyecto.
+- Colección para importar en Postman para realizar pruebas en `docs/postman/SGM.postman_collection.json`
 
 ## Arquitectura
 
 ```text
-Cliente HTTP / Postman
+Cliente HTTP
         │
         ▼
 src/presentation/   Rutas, controladores y traducción de errores a HTTP
@@ -27,43 +29,40 @@ src/presentation/   Rutas, controladores y traducción de errores a HTTP
 src/application/    Casos de uso CU-01 a CU-04 y validaciones de aplicación
         │
         ▼
-src/domain/         Entidades, reglas puras, errores y contratos de repositorio
+src/domain/         Entidades, reglas, errores y contratos de repositorio
         ▲
         │
-src/persistence/    Repositorios PostgreSQL con SQL parametrizado
+src/persistence/    Repositorios PostgreSQL con SQL
         │
         ▼
-PostgreSQL (Docker)
+PostgreSQL
 ```
 
-Las dependencias son descendentes: presentación → aplicación → dominio. La persistencia implementa las interfaces de repositorio definidas en el dominio. `src/app.ts` es el punto de composición que conecta las implementaciones concretas.
 
-| Capa | Responsabilidad | No debe contener |
+| Capa | Responsabilidad | No tiene |
 |---|---|---|
-| `presentation` | Recibir HTTP, llamar a aplicación y responder códigos/JSON. | Reglas de negocio ni SQL. |
-| `application` | Orquestar casos de uso, validar entrada y aplicar reglas de aplicación. | Express ni consultas SQL. |
-| `domain` | Entidades, enums, errores y reglas puras. | Express, `pg` ni detalles de infraestructura. |
-| `persistence` | Consultas SQL parametrizadas y mapeo de filas. | Reglas de negocio. |
+| `presentation` | Recibe las peticiones HTTP, llamar a los casos de uso y responde en JSON con su código HTTP. | Reglas ni consultas SQL. |
+| `application` | Ejecuta cada caso de uso, valida los datos y revisa permisos. | Express ni consultas SQL. |
+| `domain` | Entidades, los estados válidos, prioridades y errores. | Express, PostgreSQL, ni detalles externos. |
+| `persistence` | Guarda y lee la información en PostgreSQL con SQL y la devuelve en objetos de TypeScript. | Reglas de negocio. |
 
-## Stack
+## Tecnologías utilizadas
 
-- Node.js 24 o superior
+- Node.js 24
 - TypeScript
 - Express 5
-- PostgreSQL 16 (`pg`)
+- PostgreSQL 16
 - OpenAPI 3.0.3
 - Vitest
 - Docker Compose
 
-## Requisitos
+## Requisitos e Iniciación
 
 - Node.js 24+ y npm.
 - Docker Desktop con Docker Compose.
 - Git, si se trabajará con el repositorio del equipo.
 
-## Puesta en marcha
-
-Desde la raíz del repositorio:
+Desde la carpeta `SGM` abra una terminal, copie y pegue el siguiente comando para montar el sistema:
 
 ```powershell
 Copy-Item .env.example .env
@@ -74,16 +73,15 @@ npm run dev
 
 La API queda disponible en `http://localhost:3000`.
 
-### Si ya existía una base de datos de la plantilla anterior
-
-El script `db/init/001_create_sgm.sql` solo se ejecuta cuando el volumen de PostgreSQL está vacío. Si antes se probó la plantilla de reservas, hay que reiniciar el volumen:
+Para reiniciar:
 
 ```powershell
 docker compose down -v
 docker compose up -d db
 ```
-
-> `docker compose down -v` elimina los datos locales del contenedor. Es seguro en este prototipo, pero no debe usarse si ya hay información que se quiera conservar.
+```powershell
+npm run dev
+```
 
 ### Variables de entorno
 
@@ -98,13 +96,11 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 ```
 
-`.env` está excluido de Git. No agregues contraseñas reales, tokens ni datos personales reales al repositorio.
-
 ## Comandos
 
 | Comando | Descripción |
 |---|---|
-| `npm run dev` | Inicia la API con `tsx` y recarga en desarrollo. |
+| `npm run dev` | Inicia la API con `tsx`. |
 | `npm run build` | Compila TypeScript en `dist/`. |
 | `npm start` | Ejecuta la versión compilada (`dist/src/server.js`). |
 | `npm test` | Ejecuta todas las pruebas con Vitest. |
@@ -114,7 +110,7 @@ Comprobación rápida:
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/health
-# { status = ok }
+# de dar { status = ok }
 ```
 
 ## Endpoints
@@ -130,60 +126,34 @@ Invoke-RestMethod http://localhost:3000/health
 | `PATCH` | `/api/incidents/:id/status` | CU-04, R-03, QA-03 | `200`, `400`, `403`, `404`, `500` |
 | `GET` | `/api/incidents/:id/history` | QA-03 | `200`, `400`, `404`, `500` |
 
-El contrato completo, con esquemas y ejemplos, está en [`docs/openapi.yaml`](docs/openapi.yaml). También puedes importarlo en Swagger Editor o abrirlo desde `http://localhost:3000/openapi.yaml`.
+El contrato completo, con esquemas y ejemplos, está en [`docs/openapi.yaml`](docs/openapi.yaml). También se puede importar en Swagger Editor para explorarlo.
 
-## Datos semilla
-
-### Usuarios
-
-| Código | Nombre | Rol | Especialidad | Disponible |
-|---|---|---|---|---|
-| `EST-001` | Ana Torres | estudiante | — | — |
-| `DOC-001` | Carlos Mendoza | docente | — | — |
-| `PER-001` | María López | personal | — | — |
-| `TEC-ELEC-01` | Jorge Ramírez | técnico | electricidad | Sí |
-| `TEC-CLIM-01` | Lucía Vega | técnico | climatizacion | Sí |
-| `TEC-HIG-01` | Pedro Salas | técnico | higiene | No |
-| `ADM-001` | Administrador SGM | admin | — | — |
-
-### Catálogo de categorías
-
-| Categoría | Subcategoría | Especialidad | Prioridad por defecto |
-|---|---|---|---|
-| Electricidad | Iluminación | electricidad | alta |
-| Electricidad | Tomas y cableado | electricidad | alta |
-| Climatización | Aire acondicionado | climatizacion | media |
-| Climatización | Ventilación | climatizacion | media |
-| Higiene | Baños y limpieza | higiene | baja |
-| Higiene | Aulas y áreas comunes | higiene | baja |
-| Infraestructura | Paredes y techos | infraestructura | media |
-| Infraestructura | Mobiliario | infraestructura | baja |
-
-La prioridad final se calcula como el mayor valor entre la gravedad reportada y la prioridad por defecto de la categoría.
 
 ## Pruebas manuales con Postman
 
 La colección [`docs/postman/SGM.postman_collection.json`](docs/postman/SGM.postman_collection.json) reproduce los flujos CU-01 a CU-04 sin escribir comandos. Está pensada para ejecutarse en orden.
 
+La base de datos ya tiene usuarios de prueba: EST-001 (Estudiante), DOC-001 (Docente), TEC-ELEC-01 (técnico), TEC-CLIM-01 (Técnico), TEC-HIG-01 (Técnico). Las categorías se pueden ver haciendo la prueba con GET en /api/catalog.
+
 ### 1. Importar la colección
 
 1. Abre Postman y pulsa **Import**.
-2. Selecciona el archivo `docs/postman/SGM.postman_collection.json`.
-3. Comprueba que aparece la colección **SGM - Sistema de Gestión de Mantenimiento**.
+2. Selecciona el archivo `/docs/postman/SGM_postman.json`.
+3. Debería aparecer la colección **"SGM - Sistema de Gestión de Mantenimiento"**.
 
 ### 2. Configurar la URL
 
-La colección usa la variable `baseUrl`, inicializada en `http://localhost:3000`. Si cambiaste `PORT` en `.env`, actualízala:
-
-1. Selecciona la colección en la barra lateral.
-2. Abre la pestaña **Variables**.
-3. Cambia el valor de `baseUrl` por el puerto que uses.
+Verás que en cada petición se usa `baseUrl`, que es simplemente `http://localhost:3000`, si cambiaste PORT en .env, debes también actualizar ahí en postman:
+1. Selecciona la colección, que debería aparecer a la izquierda.
+2. Abre la pestaña de "Variables".
+3. Cambia el valor de `baseUrl` por el puerto que hayas cambiado en .env.
+Eso, o puedes manualmente colocar en lugar de `baseUrl`, `http://localhost:3000`, y cambiar el 3000 por el puerto que usaste.
 
 ### 3. Ejecutar las peticiones en orden
 
 | # | Petición | Qué demuestra |
 |---|---|---|
-| 01 | Health | La API está en línea. |
+| 01 | Health | Confirma que la API funciona. |
 | 02 | Validar estudiante | CU-01 con `EST-001`. |
 | 03 | Validar docente | CU-01 con `DOC-001`. |
 | 04 | Catálogo | QA-04: categorías y especialidades configurables. |

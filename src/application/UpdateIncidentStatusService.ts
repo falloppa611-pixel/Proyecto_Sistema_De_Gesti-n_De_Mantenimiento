@@ -16,11 +16,7 @@ import {
   requiredUuid,
 } from './validation';
 
-/**
- * CU-04: actualizar el estado de un incidente. Solo el técnico asignado y de
- * la especialidad correspondiente puede hacerlo (R-03 / QA-03). Los estados
- * Pausado y Cancelado exigen justificación y toda transición queda auditada.
- */
+
 export class UpdateIncidentStatusService {
   constructor(
     private readonly users: UserRepository,

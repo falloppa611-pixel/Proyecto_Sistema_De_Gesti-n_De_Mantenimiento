@@ -1,7 +1,3 @@
--- SGM - Sistema de Gestión de Mantenimiento
--- Esquema inicial y datos semilla para el prototipo del Criterio 2 (semana 5).
--- Este archivo se ejecuta automáticamente cuando el volumen de PostgreSQL
--- se inicializa por primera vez (docker compose up -d db).
 
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY,
@@ -62,9 +58,6 @@ CREATE INDEX IF NOT EXISTS idx_incidents_category
 CREATE INDEX IF NOT EXISTS idx_incident_history_incident
   ON incident_history (incident_id, changed_at);
 
--- Usuarios institucionales simulados (R-04).
--- Se incluyen dos técnicos disponibles y uno no disponible para probar
--- el estado "En espera" (QA-02).
 INSERT INTO users (id, institutional_code, full_name, role, specialty, is_available)
 VALUES
   ('11111111-1111-4111-8111-111111111111', 'EST-001', 'Ana Torres', 'estudiante', NULL, TRUE),
@@ -76,7 +69,6 @@ VALUES
   ('77777777-7777-4777-8777-777777777777', 'ADM-001', 'Administrador SGM', 'admin', NULL, TRUE)
 ON CONFLICT (institutional_code) DO NOTHING;
 
--- Catálogo configurable de categorías, subcategorías y especialidades (QA-04).
 INSERT INTO categories (name, subcategory, specialty, default_priority)
 VALUES
   ('Electricidad', 'Iluminación', 'electricidad', 'alta'),

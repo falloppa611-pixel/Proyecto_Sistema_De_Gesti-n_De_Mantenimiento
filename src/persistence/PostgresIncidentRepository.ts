@@ -71,11 +71,6 @@ const INCIDENT_SELECT = `
   LEFT JOIN users s ON s.id = i.assigned_specialist_id
 `;
 
-/**
- * Actualiza el incidente e inserta el registro de auditoría en una sola
- * sentencia. El CTE `recorded` se ejecuta aunque no se referencie en el SELECT
- * final, porque PostgreSQL ejecuta una vez los CTE que modifican datos.
- */
 const UPDATE_STATUS_WITH_HISTORY = `
   WITH updated AS (
     UPDATE incidents

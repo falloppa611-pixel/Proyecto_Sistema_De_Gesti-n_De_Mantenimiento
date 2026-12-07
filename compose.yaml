@@ -3,8 +3,8 @@ services:
     image: postgres:16-alpine
     container_name: sgm-db
     environment:
-      POSTGRES_DB: ${DB_NAME:-arquitectura}
-      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_DB: ${DB_NAME:-sgm_db}
+      POSTGRES_USER: ${DB_USER:-sgm_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
       - "${DB_PORT:-5432}:5432"
