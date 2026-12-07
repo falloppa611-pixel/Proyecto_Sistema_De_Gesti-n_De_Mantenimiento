@@ -63,7 +63,7 @@ Las dependencias son descendentes: presentación → aplicación → dominio. La
 
 ## Puesta en marcha
 
-Desde la carpeta `SGM`:
+Desde la raíz del repositorio:
 
 ```powershell
 Copy-Item .env.example .env
