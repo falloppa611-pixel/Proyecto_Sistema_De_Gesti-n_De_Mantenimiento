@@ -26,10 +26,6 @@ export interface AppDependencies {
   incidents: IncidentRepository;
 }
 
-/**
- * Punto de composición de la aplicación. La presentación depende de los
- * servicios de aplicación y estos de las interfaces de repositorio del dominio.
- */
 export function createAppWithDependencies(dependencies: AppDependencies): Express {
   const app = express();
 

@@ -3,10 +3,7 @@ import { Incident } from '../domain/incident';
 import { IncidentRepository, UserRepository } from '../domain/repositories';
 import { requiredText } from './validation';
 
-/**
- * Lista incidentes. Cuando se recibe `specialistCode`, aplica la regla R-03:
- * el técnico solo ve los incidentes de su especialidad o los asignados a él.
- */
+
 export class ListIncidentsService {
   constructor(
     private readonly users: UserRepository,

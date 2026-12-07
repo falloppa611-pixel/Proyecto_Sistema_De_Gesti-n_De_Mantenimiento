@@ -1,10 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 import { DomainError } from '../domain/errors';
 
-/**
- * Traduce los errores de dominio a respuestas HTTP. Es el único lugar de la
- * presentación que conoce la correspondencia entre error y código de estado.
- */
 export const domainErrorHandler: ErrorRequestHandler = (
   error,
   _request,

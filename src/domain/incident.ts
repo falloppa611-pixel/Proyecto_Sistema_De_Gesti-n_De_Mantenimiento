@@ -2,7 +2,6 @@ export const SEVERITIES = ['baja', 'media', 'alta', 'critica'] as const;
 
 export type Severity = (typeof SEVERITIES)[number];
 
-/** La prioridad usa la misma escala que la gravedad del incidente. */
 export type Priority = Severity;
 
 export const INCIDENT_STATUSES = [
@@ -16,7 +15,6 @@ export const INCIDENT_STATUSES = [
 
 export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
 
-/** Estados que un técnico puede fijar mediante CU-04. */
 export const UPDATABLE_INCIDENT_STATUSES = [
   'En proceso',
   'Pausado',
@@ -59,10 +57,7 @@ export function isUpdatableIncidentStatus(value: unknown): value is UpdatableInc
   );
 }
 
-/**
- * Regla de clasificación del SGM: la prioridad final nunca es menor que la
- * prioridad por defecto de la categoría ni que la gravedad reportada.
- */
+
 export function calculatePriority(severity: Severity, defaultPriority: Priority): Priority {
   return PRIORITY_RANK[severity] >= PRIORITY_RANK[defaultPriority] ? severity : defaultPriority;
 }

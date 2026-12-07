@@ -3,10 +3,6 @@ import { IncidentHistoryEntry } from '../domain/incident';
 import { IncidentRepository } from '../domain/repositories';
 import { requiredUuid } from './validation';
 
-/**
- * QA-03: devuelve el historial auditable de cambios de estado con fecha, hora
- * y usuario que realizó el cambio.
- */
 export class GetIncidentHistoryService {
   constructor(private readonly incidents: IncidentRepository) {}
 

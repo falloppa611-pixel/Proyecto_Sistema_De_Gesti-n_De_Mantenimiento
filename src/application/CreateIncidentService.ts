@@ -19,11 +19,6 @@ export interface CreateIncidentResult {
   notificationMessage: string;
 }
 
-/**
- * CU-02 y CU-03: registrar un reporte, clasificarlo por categoría y asignar
- * automáticamente un técnico disponible de la especialidad correspondiente.
- * Si no hay técnico disponible, el incidente queda "En espera" (QA-02).
- */
 export class CreateIncidentService {
   constructor(
     private readonly users: UserRepository,
