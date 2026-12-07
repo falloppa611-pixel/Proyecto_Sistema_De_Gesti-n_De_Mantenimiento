@@ -9,7 +9,7 @@
 - **Repositorio del equipo:** https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento.git
 - **Fecha de este incremento:** 2026-12-04.
 
-> Nota de estado: la carpeta local de trabajo no contiene historial Git. Antes de la entrega, este incremento debe publicarse en el repositorio del equipo y registrarse el commit o etiqueta evaluado.
+> Nota de estado: la carpeta local de trabajo no contiene historial Git. Antes de la entrega, este incremento debe publicarse en el repositorio del equipo y registrarse el commit o etiqueta evaluado. A
 
 ## Resumen del incremento
 
