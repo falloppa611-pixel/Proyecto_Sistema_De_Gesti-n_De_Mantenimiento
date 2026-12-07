@@ -2,20 +2,20 @@
 
 **Proyecto de Arquitectura de Software Semana 5.**
 
-Sistema para gestionar reportes de fallas de infraestructura, equipos, etc dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado de cada reporte guardando un historial.
+Sistema para gestionar reportes de fallas de infraestructura, equipos, etc. dentro de una institución educativa. El sistema valida usuarios institucionales, registra incidentes, calcula su prioridad, asigna automáticamente un técnico disponible y permite actualizar el estado de cada reporte guardando un historial.
 
 
 ## Qué incluye esta versión
 
 - **CU-01:** validación de usuarios institucionales con una base de datos simulada.
 - **CU-02:** creación de reportes con ubicación, categoría, gravedad y descripción.
-- **CU-03:** clasificación, cálculo de prioridad y asignación automática de técnicos añadiendo un  estado de `En espera` cuando no hay técnicos disponibles.
+- **CU-03:** clasificación, cálculo de prioridad y asignación automática de técnicos, añadiendo el estado `En espera` cuando no hay técnicos disponibles.
 - **CU-04:** actualización de estado por parte del técnico asignado, con justificación obligatoria para `Pausado` y `Cancelado`.
 - Historial de cambios de estado con fecha, hora y usuario.
 - Contrato OpenAPI 3.0.3 en `docs/openapi.yaml` y servido en `GET /openapi.yaml`.
 - Pruebas automatizadas con Vitest: dominio, servicios de aplicación, repositorios y flujos HTTP.
 - Bitácora de incrementos y trazabilidad con los drivers del proyecto.
-- Colección para importar en Postman para realizar pruebas en `docs/postman/SGM.postman_collection.json`
+- Colección de Postman para pruebas manuales en `docs/postman/SGM_postman.json`.
 
 ## Arquitectura
 
@@ -41,7 +41,7 @@ PostgreSQL
 
 | Capa | Responsabilidad | No tiene |
 |---|---|---|
-| `presentation` | Recibe las peticiones HTTP, llamar a los casos de uso y responde en JSON con su código HTTP. | Reglas ni consultas SQL. |
+| `presentation` | Recibe las peticiones HTTP, llama a los casos de uso y responde en JSON con su código HTTP. | Reglas ni consultas SQL. |
 | `application` | Ejecuta cada caso de uso, valida los datos y revisa permisos. | Express ni consultas SQL. |
 | `domain` | Entidades, los estados válidos, prioridades y errores. | Express, PostgreSQL, ni detalles externos. |
 | `persistence` | Guarda y lee la información en PostgreSQL con SQL y la devuelve en objetos de TypeScript. | Reglas de negocio. |
@@ -85,14 +85,14 @@ npm run dev
 
 ### Variables de entorno
 
-`.env.example` contiene valores locales de demostración:
+Valores locales usados por `compose.yaml`:
 
 ```env
 PORT=3000
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=arquitectura
-DB_USER=postgres
+DB_NAME=sgm_db
+DB_USER=sgm_user
 DB_PASSWORD=postgres
 ```
 
@@ -165,13 +165,13 @@ Eso, o puedes manualmente colocar en lugar de `baseUrl`, `http://localhost:3000`
 | 10 | Consultar historial | QA-03: historial de los cambios de estado. |
 | 11 | Contrato OpenAPI | `GET /openapi.yaml`. |
 
-La petición **04** guarda automáticamente el `id` del incidente actual creado en la variable de colección `incidentId`, que usan después las peticiones **08**, **09** y **10**. Por eso la idea es ejecutar todo en orden, si se llega a hacer otro incidente, debes cambiar `incidentid` por el id de ese incidente.
+La petición **04** guarda automáticamente el `id` del incidente actual creado en la variable de colección `incidentId`, que usan después las peticiones **08**, **09** y **10**. Por eso la idea es ejecutar todo en orden, si se llega a hacer otro incidente, debes cambiar `incidentId` por el id de ese incidente.
 
-Si quieres ejecutar todo de una vez.
+### 4. Ejecutar toda la colección de una vez
 
 1. Pulsa los tres puntos junto al nombre de la colección y dale a **Run**.
 2. Deja todas las peticiones seleccionadas y pulsa **Run**.
-3. Revisa que la petición 05 de el código 201 y diga que quedó asignado.
+3. Revisa que la petición **04** dé el código `201` y muestre el estado `Asignado`.
 
 ### 5. Mantener la colección alineada con el contrato
 
@@ -341,8 +341,9 @@ SGM/
 │  ├─ openapi.yaml
 │  ├─ bitacora.md
 │  ├─ contexto.md
+│  ├─ modelo-DB.md
 │  ├─ semana-5.md
-│  └─ postman/SGM.postman_collection.json
+│  └─ postman/SGM_postman.json
 ├─ compose.yaml
 ├─ package.json
 └─ tsconfig.json
@@ -351,6 +352,7 @@ SGM/
 ## Documentación adicional
 
 - [`docs/contexto.md`](docs/contexto.md): problema, interesados, alcance y restricciones.
+- [`docs/modelo-DB.md`](docs/modelo-DB.md): tablas, columnas, relaciones e índices de la base de datos.
 - [`docs/semana-5.md`](docs/semana-5.md): recorrido de implementación y estrategia de pruebas.
 - [`docs/bitacora.md`](docs/bitacora.md): incrementos, drivers, archivos y pendientes.
 - [`docs/openapi.yaml`](docs/openapi.yaml): contrato de la API.
@@ -363,7 +365,7 @@ SGM/
 | `ECONNREFUSED` al iniciar la API | PostgreSQL no está activo. | `docker compose up -d db` y revisar `docker compose ps`. |
 | Las tablas del SGM no aparecen | Puede que haya una base anterior | `docker compose down -v` y `docker compose up -d db`. |
 | Puerto 3000 ocupado | Otro proceso usa el puerto. | Cambiar `PORT` en `.env`. |
-| Puerto 5432 ocupado | puede ser otro contenedor ejecutado o el propio PotsgreSQL en ciertos casos | `docker rm -f xxx-db`, o abir services.msc, detener PostgreSQL y luego `docker compose up -d db`. |
+| Puerto 5432 ocupado | puede ser otro contenedor ejecutado o el propio PotsgreSQL en ciertos casos | `docker rm -f xxx-db`, o abrir services.msc, detener PostgreSQL y luego `docker compose up -d db`. |
 | `npm ci` falla | `package-lock.json` desactualizado. | Ejecutar `npm install` y volver a `npm ci`. |
 | `403` al actualizar un incidente | El técnico no es el asignado o no coincide la especialidad. | Usar el `assignedSpecialistCode` que devolvió la creación. |
 

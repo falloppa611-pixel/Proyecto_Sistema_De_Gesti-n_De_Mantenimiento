@@ -52,7 +52,7 @@
 - **Drivers atendidos:** `R-04`, `QA-04`, `CU-01` a `CU-04`.
 - **Cambios realizados:**
   - Se reemplazó el esquema de reservas por las tablas `users`, `categories`, `incidents` e `incident_history` en `db/init/001_create_sgm.sql` con datos iniciales.
-  - Se definieron las entidades, errores de dominio y reglas  en `src/domain/` (`user.ts`, `category.ts`, `incident.ts`, `errors.ts`, `repositories.ts`).
+  - Se definieron las entidades, errores de dominio y reglas en `src/domain/` (`user.ts`, `category.ts`, `incident.ts`, `errors.ts`, `repositories.ts`).
 - **Pruebas ejecutadas:** `npm run build` y `tests/domain/incident.test.ts` (5 pruebas).
 - **Resultado:** Modelo de dominio y base de datos listos sin dependencias hacia Express o PostgreSQL.
 
@@ -133,15 +133,18 @@
 - npm run build: compilación completada sin errores.
 
 
-## Incremento 4 – Verificación integral en entorno local y colección Postman
+### Incremento 7 — Verificación integral en entorno local y colección Postman
 
 - **Fecha:** 2026-12-07
 - **Responsable:** Patricio Alexander Vélez Rodríguez
+- **Drivers atendidos:** `CU-01` a `CU-04`, `QA-01` a `QA-05`, contrato OpenAPI y reproducibilidad.
 - **Actividades realizadas:**
   - Levantamiento de base de datos PostgreSQL 16 mediante Docker Compose (`docker compose up -d db`) con ejecución automática del esquema relacional y datos semilla (`db/init/001_create_sgm.sql`).
   - Ejecución completa de la suite automatizada con Vitest (`npm test`), confirmando **64 pruebas aprobadas en 11 archivos** sin errores de compilación TypeScript.
-  - Verificación funcional de las **12 peticiones de la colección Postman** (`docs/postman/SGM.postman_collection.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
-  - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`
-1. Ejecutar pruebas formales de carga y estrés (`QA-01` con 40 usuarios simultáneos y `QA-02` con 120 envíos en 2 minutos).
-2. Ejecutar pruebas de usabilidad con usuarios representativos (`QA-05`).
-3. Validar con mantenimiento si un técnico pasa a no disponible automáticamente al recibir un caso o puede atender varios en paralelo.
+  - Verificación funcional de las **14 peticiones de la colección Postman** (`docs/postman/SGM_postman.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
+  - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`.
+- **Resultado:** flujos verificados de extremo a extremo, 64 pruebas en verde y contrato OpenAPI publicado por la API.
+- **Pendientes:**
+  1. Ejecutar pruebas formales de carga y estrés (`QA-01` con 40 usuarios simultáneos y `QA-02` con 120 envíos en 2 minutos).
+  2. Ejecutar pruebas de usabilidad con usuarios representativos (`QA-05`).
+  3. Validar con mantenimiento si un técnico pasa a no disponible automáticamente al recibir un caso o puede atender varios en paralelo.

@@ -42,7 +42,7 @@ Optimizar el ciclo completo de los reportes de incidentes: validar al usuario in
 |---|---|---|
 | R-01 | Rendimiento | La confirmación del reporte debe mostrarse en menos de 3 segundos, sin esperar la confirmación del técnico. |
 | R-02 | Negocio | Solo los usuarios institucionales validados pueden generar reportes. |
-| R-03 | Negocio | Un técnico solo puede ver y actualizar incidentes de su especialidad y asignados a él. |
+| R-03 | Negocio | Un técnico puede ver los incidentes de su especialidad o los que tenga asignados, pero solo puede actualizar los que estén asignados a él y correspondan a su especialidad. |
 | R-04 | Técnica | La validación de usuarios usa una base de datos simulada. |
 | R-05 | Alcance | Las notificaciones son internas, dentro de la aplicación. |
 | R-06 | Supuesto | Las opciones estructuradas del formulario son suficientes para clasificar el incidente. |
