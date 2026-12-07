@@ -111,6 +111,51 @@
 
 ## Pendientes para etapas posteriores
 
+| Driver | Incremento | Archivos / evidencia |
+|---|---|---|
+| CU-01, R-02, R-04 | 2 | `ValidateUserService`, `PostgresUserRepository`, `POST /api/auth/validate`. |
+| CU-02, CU-03, R-01, R-05, QA-01, QA-02 | 3 | `CreateIncidentService`, `POST /api/incidents`, `notificationMessage`, estado `En espera`. |
+| CU-04, R-03, R-07, QA-03 | 4 | `UpdateIncidentStatusService`, `PATCH /api/incidents/:id/status`, `incident_history`. |
+| R-06 | 1 y 3 | Catálogo de categorías y cálculo de prioridad. |
+| QA-04 | 1 y 3 | Tabla `categories`, `GET /api/catalog`. |
+| QA-05 | 6 | Contrato claro, validaciones descriptivas y ejemplos de uso. |
+| Contrato OpenAPI | 5 | `docs/openapi.yaml`, `GET /openapi.yaml`. |
+| Pruebas automatizadas | 2–5 | `tests/` con 64 pruebas. |
+
+## Pendientes generales
+
+1. Ejecutar la prueba de carga de QA-01 y la prueba de estrés de QA-02.
+2. Ejecutar la prueba de seguridad de QA-03 con 100 intentos no autorizados.
+3. Realizar la prueba de usabilidad de QA-05 con usuarios representativos.
+4. Validar el catálogo definitivo y los motivos de pausa/cancelación con el responsable de mantenimiento.
+5. Definir la política de disponibilidad y reasignación de técnicos.
+
+
+## Verificación local — 2026-12-04
+
+- Se instaló y ejecutó el proyecto en una computadora del equipo.
+- Se configuró la conexión local a PostgreSQL mediante Docker,
+  usando el host 127.0.0.1 y el puerto 5433.
+- Se consultaron correctamente las 8 categorías del catálogo.
+- Se validó el usuario de prueba EST-001.
+- Se creó un reporte eléctrico y se asignó a TEC-ELEC-01.
+- Se probaron los estados En proceso, Pausado y Terminado.
+- Se consultó el historial del cambio a En proceso.
+- Se comprobó que un reporte de higiene queda En espera
+  cuando no hay un técnico disponible.
+- npm test: 64 pruebas aprobadas en 11 archivos.
+- npm run build: compilación completada sin errores.
+
+
+## Incremento 4 – Verificación integral en entorno local y colección Postman
+
+- **Fecha:** 2026-12-07
+- **Responsable:** Patricio Alexander Vélez Rodríguez
+- **Actividades realizadas:**
+  - Levantamiento de base de datos PostgreSQL 16 mediante Docker Compose (`docker compose up -d db`) con ejecución automática del esquema relacional y datos semilla (`db/init/001_create_sgm.sql`).
+  - Ejecución completa de la suite automatizada con Vitest (`npm test`), confirmando **64 pruebas aprobadas en 11 archivos** sin errores de compilación TypeScript.
+  - Verificación funcional de las **12 peticiones de la colección Postman** (`docs/postman/SGM.postman_collection.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
+  - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`
 1. Ejecutar pruebas formales de carga y estrés (`QA-01` con 40 usuarios simultáneos y `QA-02` con 120 envíos en 2 minutos).
 2. Ejecutar pruebas de usabilidad con usuarios representativos (`QA-05`).
 3. Validar con mantenimiento si un técnico pasa a no disponible automáticamente al recibir un caso o puede atender varios en paralelo.
