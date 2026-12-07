@@ -272,3 +272,14 @@ Documentación reproducible y ejemplos para la revisión del docente.
   cuando no hay un técnico disponible.
 - npm test: 64 pruebas aprobadas en 11 archivos.
 - npm run build: compilación completada sin errores.
+
+
+## Incremento 4 – Verificación integral en entorno local y colección Postman
+
+- **Fecha:** 2026-12-07
+- **Responsable:** Patricio Alexander Vélez Rodríguez
+- **Actividades realizadas:**
+  - Levantamiento de base de datos PostgreSQL 16 mediante Docker Compose (`docker compose up -d db`) con ejecución automática del esquema relacional y datos semilla (`db/init/001_create_sgm.sql`).
+  - Ejecución completa de la suite automatizada con Vitest (`npm test`), confirmando **64 pruebas aprobadas en 11 archivos** sin errores de compilación TypeScript.
+  - Verificación funcional de las **12 peticiones de la colección Postman** (`docs/postman/SGM.postman_collection.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
+  - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`.
