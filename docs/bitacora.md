@@ -4,7 +4,10 @@
 
 - **Proyecto:** Sistema de Gestión de Mantenimiento (SGM).
 - **Asignatura:** Arquitectura de Software — Paralelo A.
-- **Integrantes:** Emily Estefanía Buñay Pérez, Patricio Alexander Vélez Rodríguez, Luis Alfredo Marcillo Cedeño.
+- **Integrantes:** 
+    - Emily Estefanía Buñay Pérez 
+    - Patricio Alexander Vélez Rodríguez
+    - Luis Alfredo Marcillo Cedeño.
 - **Docente:** Jorge Francois Fernández Rivadeneira.
 - **Repositorio:** https://github.com/falloppa611-pixel/Proyecto_Sistema_De_Gesti-n_De_Mantenimiento.git
 
