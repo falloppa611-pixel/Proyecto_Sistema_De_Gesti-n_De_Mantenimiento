@@ -110,7 +110,7 @@ Comprobación rápida:
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/health
-# de dar { status = ok }
+# debe dar { status = ok }
 ```
 
 ## Endpoints
