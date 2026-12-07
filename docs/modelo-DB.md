@@ -1,16 +1,6 @@
-# Modelo de Datos Relacional — SGM
+# Modelo de la Base de Datos — SGM
 
-El esquema de persistencia está implementado en **PostgreSQL 16** mediante el script de inicialización `db/init/001_create_sgm.sql` y consta de cuatro tablas normalizadas con integridad referencial estricta.
-
-## 1. Diagrama Entidad-Relación (Resumen)
-
-users (1) ────────< (N) incidents (N) >──────── (1) categories
-│                       │
-│ (changed_by)          │ (1)
-▼                       ▼
-incident_history (N) >────┘
-
-## 2. Diccionario de Tablas
+## Tablas
 
 ### Tabla `users`
 Almacena tanto a los reportantes institucionales como a los especialistas técnicos y administradores.
@@ -25,7 +15,7 @@ Almacena tanto a los reportantes institucionales como a los especialistas técni
 | `is_available` | `BOOLEAN` | `DEFAULT TRUE` | Indica disponibilidad operativa para recibir nuevas asignaciones (`CU-03`). |
 
 ### Tabla `categories`
-Catálogo maestro de tipos de falla y su prioridad base institucional.
+Catálogo de tipos de falla y su prioridad.
 
 | Columna | Tipo PostgreSQL | Restricciones | Descripción |
 |---|---|---|---|
@@ -35,7 +25,7 @@ Catálogo maestro de tipos de falla y su prioridad base institucional.
 | `default_priority` | `VARCHAR(20)` | `CHECK (...) NOT NULL` | Nivel mínimo de atención: `baja`, `media`, `alta`, `critica`. |
 
 ### Tabla `incidents`
-Registro transaccional de los reportes de mantenimiento generados en el campus.
+Registro de los reportes.
 
 | Columna | Tipo PostgreSQL | Restricciones | Descripción |
 |---|---|---|---|
@@ -51,7 +41,7 @@ Registro transaccional de los reportes de mantenimiento generados en el campus.
 | `updated_at` | `TIMESTAMPTZ` | `DEFAULT NOW()` | Marca de tiempo de la última actualización de estado. |
 
 ### Tabla `incident_history`
-Bitácora inmutable de auditoría para cada cambio de estado (`CU-04`).
+Historial para cada cambio de estado.
 
 | Columna | Tipo PostgreSQL | Restricciones | Descripción |
 |---|---|---|---|

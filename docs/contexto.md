@@ -2,7 +2,7 @@
 
 ## Problema
 
-En las instituciones educativas se presentan daños o fallas imprevistas en infraestructura, laboratorios, oficinas y aulas que retrasan las actividades académicas. Actualmente la gestión de reportes se realiza por canales informales, lo que genera pérdida de información, demoras en la atención y falta de visibilidad sobre el estado de cada incidente.
+En las instituciones educativas se presentan daños o fallas en infraestructura, laboratorios, oficinas y aulas que retrasan las actividades académicas. Actualmente la gestión de reportes se realiza por canales informales, lo que genera pérdida de información, demoras en la atención y falta de visibilidad sobre el estado de cada incidente.
 
 ## Usuarios e interesados
 
@@ -21,11 +21,11 @@ Optimizar el ciclo completo de los reportes de incidentes: validar al usuario in
 
 ### Incluido
 
-- Validación de usuarios pertenecientes a la institución mediante una base de datos simulada.
+- Validación de usuarios pertenecientes a la institución mediante una base de datos simulada (por esto no se usan correos institucionales o contraseñas).
 - Creación de reportes con ubicación, categoría, subcategoría, gravedad y descripción.
 - Clasificación automática, cálculo de prioridad y asignación de un técnico disponible.
 - Estado `En espera` cuando no hay un técnico disponible para la especialidad.
-- Notificación interna dentro de la respuesta JSON, sin correos ni SMS.
+- Notificación interna dentro de la respuesta JSON.
 - Actualización de estados por parte del técnico asignado: `En proceso`, `Pausado`, `Terminado` y `Cancelado`.
 - Historial auditable con fecha, hora, usuario, estado anterior y estado nuevo.
 
@@ -34,7 +34,7 @@ Optimizar el ciclo completo de los reportes de incidentes: validar al usuario in
 - Integración con la base de datos institucional real.
 - Gestión logística, inventario de almacén o presupuesto.
 - Correos electrónicos, SMS o notificaciones externas.
-- Interfaz gráfica completa; esta entrega se centra en la API y su contrato.
+- Interfaz gráfica completa, esta entrega se centra en la API y su contrato.
 
 ## Restricciones y reglas conocidas
 
@@ -55,9 +55,9 @@ Optimizar el ciclo completo de los reportes de incidentes: validar al usuario in
 | CU-01 | Validar al usuario institucional | Estudiante, docente o personal | El usuario es aceptado o rechazado según la base simulada y su rol. |
 | CU-02 | Crear y enviar un reporte | Usuario validado | El incidente queda registrado y se confirma la recepción. |
 | CU-03 | Asignar especialista automáticamente | Sistema SGM | El incidente se clasifica y se asigna a un técnico disponible, o queda `En espera`. |
-| CU-04 | Actualizar estado de resolución | Técnico asignado | El estado cambia y se registra el historial auditable. |
+| CU-04 | Actualizar estado de resolución | Técnico asignado | El estado cambia y se registra en un historial. |
 
-## Escenarios de calidad priorizados
+## Escenarios de calidad
 
 | ID | Atributo | Necesidad |
 |---|---|---|
@@ -69,7 +69,7 @@ Optimizar el ciclo completo de los reportes de incidentes: validar al usuario in
 
 ## Preguntas por investigar
 
-- Confirmar con el responsable de mantenimiento el catálogo definitivo de categorías y subcategorías.
+- Confirmar con el responsable de mantenimiento un catálogo definitivo de categorías y subcategorías para llenar en la base de datos.
 - Validar los motivos de pausa y cancelación más frecuentes.
 - Definir los parámetros de carga y concurrencia para las pruebas de rendimiento y estrés.
 - Evaluar con usuarios representativos la claridad del formulario y el tiempo de registro.

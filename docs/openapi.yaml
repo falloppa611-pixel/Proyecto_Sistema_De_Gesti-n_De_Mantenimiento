@@ -65,7 +65,7 @@ paths:
       summary: Validar un usuario institucional (CU-01)
       description: |
         Consulta la base de datos simulada de usuarios. Si el código no existe
-        responde 404; si existe pero el rol no coincide responde 401.
+        responde 404, si existe pero el rol no coincide responderá 401.
       requestBody:
         required: true
         content:

@@ -9,12 +9,12 @@ Relacionar las decisiones arquitectónicas del SGM con los archivos que las impl
 | Elemento | Ejemplo del proyecto | Ubicación |
 |---|---|---|
 | Necesidad funcional | Un usuario institucional reporta una falla y recibe confirmación. | `POST /api/incidents` |
-| Decisión arquitectónica | Presentación recibe HTTP; aplicación coordina; dominio aplica reglas; persistencia accede a datos. | `src/presentation/`, `src/application/`, `src/domain/`, `src/persistence/` |
+| Decisión arquitectónica | La presentación recibe HTTP; aplicación coordina; dominio aplica reglas; persistencia accede a datos. | `src/presentation/`, `src/application/`, `src/domain/`, `src/persistence/` |
 | Restricción de datos | Un técnico solo actualiza incidentes de su especialidad y asignados a él. | `UpdateIncidentStatusService` y consultas de `incidents` |
 | Contrato público | Campos de entrada, formatos, respuestas y errores. | `docs/openapi.yaml` |
 | Verificación | Casos válidos, inválidos, permisos, historial y publicación del contrato. | `tests/` |
 
-La arquitectura expresa límites y responsabilidades. La implementación realiza esos límites con módulos y llamadas. Las pruebas aportan evidencia de que la implementación conserva las reglas observables.
+La arquitectura tiene límites y responsabilidades. La implementación realiza esos límites con módulos y llamadas. Las pruebas aportan evidencia de que la implementación conserva las reglas observables.
 
 ## Recorrido de implementación
 
@@ -39,7 +39,7 @@ Errores: `400` si faltan campos o el rol es inválido; `404` si el código no ex
 7. Si hay técnico: estado `Asignado` y `notificationMessage` con su nombre. Si no: estado `En espera` y sin asignación (QA-02).
 8. `PostgresIncidentRepository.create` inserta el incidente con SQL parametrizado.
 
-La notificación se devuelve dentro del JSON (R-05). El flujo no depende de servicios externos y se resuelve con pocas consultas, lo que sostiene el objetivo de R-01.
+La notificación se devuelve dentro del JSON. No se depende de servicios externos y se resuelve con pocas consultas, lo que sostiene el objetivo de R-01, una respuesta en menos de 3 segundos.
 
 ### CU-04: actualizar estado e historial
 
@@ -47,10 +47,10 @@ La notificación se devuelve dentro del JSON (R-05). El flujo no depende de serv
 2. `UpdateIncidentStatusService` valida UUID, estado y justificación.
 3. Solo acepta `En proceso`, `Pausado`, `Terminado` o `Cancelado`.
 4. `Pausado` y `Cancelado` exigen `justification`.
-5. Verifica que el técnico exista, sea técnico, esté asignado y coincida con la especialidad del incidente; si no, responde `403` (R-03 / QA-03).
-6. Valida que la transición esté permitida y que el incidente no esté en estado terminal.
-7. `PostgresIncidentRepository.updateStatus` actualiza el incidente e inserta `incident_history` en una sola sentencia SQL con CTE.
-8. `GetIncidentHistoryService` devuelve el historial con usuario, fecha, hora y estados.
+5. Verifica que el técnico exista, sea técnico, esté asignado y coincida con la especialidad del incidente; si no, responde `403`.
+6. Valida que la transición esté permitida y que el incidente no esté en estado terminal, para no cambiar un reporte que ya terminó a en proceso de nuevo.
+7. `PostgresIncidentRepository.updateStatus` actualiza el incidente e inserta `incident_history` en una sola sentencia SQL con una CTE.
+8. `GetIncidentHistoryService` devuelve el historial con usuario, fecha, hora y estados, anterior y nuevo.
 
 ## API y contrato OpenAPI
 
@@ -67,23 +67,15 @@ La notificación se devuelve dentro del JSON (R-05). El flujo no depende de serv
 
 Incluye esquemas de solicitud y respuesta, ejemplos, parámetros, códigos `200`, `201`, `400`, `401`, `403`, `404` y `500`, y las reglas de negocio relevantes. La aplicación sirve el mismo archivo en `GET /openapi.yaml`.
 
-Puntos que se pueden revisar en clase:
-
-- `CreateIncidentRequest` tiene cinco campos obligatorios y `additionalProperties: false`.
-- `Incident` agrega id, datos de categoría, prioridad, estado, especialista y notificación.
-- `UpdateIncidentStatusRequest` exige `specialistCode` y `status`; `justification` es obligatoria para pausa/cancelación.
-- `IncidentHistoryEntry` demuestra la auditoría con usuario, fecha y hora.
-- El contrato y las pruebas HTTP comparten los mismos códigos y estructuras.
-
 ## Estrategia de pruebas automatizadas
 
 | Nivel | Qué comprueba | Ejemplos |
 |---|---|---|
-| Dominio | Reglas puras aisladas. | Prioridad final, justificación obligatoria, transiciones válidas y terminales. |
+| Dominio | Reglas aisladas. | Prioridad final, justificación obligatoria, transiciones válidas. |
 | Aplicación | Casos de uso con repositorios simulados. | CU-01 a CU-04, éxitos, `400`, `401`, `403`, `404`. |
 | Persistencia | SQL parametrizado y mapeo de filas. | `WHERE institutional_code = $1`, inserción de 12 parámetros, actualización con historial. |
-| HTTP de integración | Colaboración entre Express, rutas, controladores, aplicación y repositorios en memoria. | Flujo completo crear → listar → actualizar → historial; `403` de técnico ajeno; publicación de OpenAPI. |
-| Manual con PostgreSQL | Sistema completo con Docker. | Ejemplos de PowerShell o colección Postman. |
+| HTTP de integración | Entre Express, rutas, controladores, aplicación y repositorios en memoria. | Flujo de: crear => listar => actualizar => historial; `403` de técnico ajeno. |
+| Manual con PostgreSQL | Sistema completo con Docker. | Ejemplos de PowerShell o la colección Postman. |
 
 Comandos de ejecución desde `SGM`:
 
@@ -92,21 +84,8 @@ npm test
 npm run build
 ```
 
-Resultado actual: **64 pruebas en 11 archivos, todas en verde**.
+Resultado: **64 pruebas en 11 archivos, todas bien**.
 
-Las pruebas HTTP levantan un servidor Express real y usan `fetch` nativo; cumplen el mismo propósito que Supertest sin agregar una dependencia adicional. Usan repositorios en memoria para ejecutarse sin Docker. No demuestran el comportamiento real de PostgreSQL; por eso se complementan con la comprobación manual del flujo conectado a la base de datos.
+## De esta versión
 
-## Actividad sugerida para la clase
-
-1. Abrir `docs/openapi.yaml` y localizar `POST /api/incidents`.
-2. Seguir una petición por ruta, controlador, aplicación, repositorio y tablas `incidents`/`incident_history`.
-3. Comparar el esquema de entrada con las validaciones de `CreateIncidentService`.
-4. Ejecutar las pruebas y relacionar cada resultado con su nivel y archivo.
-5. Provocar un `403` con un técnico de otra especialidad y revisar el historial.
-6. Levantar PostgreSQL y repetir los flujos HTTP para distinguir las pruebas con dobles de la prueba contra infraestructura real.
-
-## Alcance de esta versión
-
-La implementación mantiene el monolito en capas. No se reorganiza como arquitectura hexagonal, no se agrega API Gateway y no se descompone en microservicios; esos temas corresponden a etapas posteriores del sílabo.
-
-Quedan pendientes las pruebas formales de carga, estrés y usabilidad (QA-01, QA-02 y QA-05), además de la validación del catálogo con el personal de mantenimiento.
+La implementación mantiene el monolito en capas. Quedan pendientes las pruebas formales de carga, estrés y usabilidad (QA-01, QA-02 y QA-05), además de la validación de catálogo mas completo con alguien del personal de mantenimiento.

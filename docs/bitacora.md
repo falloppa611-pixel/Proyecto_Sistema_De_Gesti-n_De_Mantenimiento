@@ -108,19 +108,6 @@
 | `CU-04`, `R-03`, `R-07`, `QA-03` | `UpdateIncidentStatusService` + `incident_history` | `PATCH /api/incidents/:id/status` (`403` y auditoría) |
 | `QA-04`, `R-06` | Tabla `categories` + `ListCatalogService` | `GET /api/catalog` |
 
-## Pendientes para etapas posteriores
-
-| Driver | Incremento | Archivos / evidencia |
-|---|---|---|
-| CU-01, R-02, R-04 | 2 | `ValidateUserService`, `PostgresUserRepository`, `POST /api/auth/validate`. |
-| CU-02, CU-03, R-01, R-05, QA-01, QA-02 | 3 | `CreateIncidentService`, `POST /api/incidents`, `notificationMessage`, estado `En espera`. |
-| CU-04, R-03, R-07, QA-03 | 4 | `UpdateIncidentStatusService`, `PATCH /api/incidents/:id/status`, `incident_history`. |
-| R-06 | 1 y 3 | Catálogo de categorías y cálculo de prioridad. |
-| QA-04 | 1 y 3 | Tabla `categories`, `GET /api/catalog`. |
-| QA-05 | 6 | Contrato claro, validaciones descriptivas y ejemplos de uso. |
-| Contrato OpenAPI | 5 | `docs/openapi.yaml`, `GET /openapi.yaml`. |
-| Pruebas automatizadas | 2–5 | `tests/` con 64 pruebas. |
-
 ## Pendientes generales
 
 1. Ejecutar la prueba de carga de QA-01 y la prueba de estrés de QA-02.
