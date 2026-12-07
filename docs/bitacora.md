@@ -52,6 +52,7 @@
 
 ### Incremento 1 — Base de datos y capa de dominio
 - **Fecha:** 04-12-2026
+- **Integrantes presentes:** Emily Buñay, Patricio Vélez.
 - **Drivers atendidos:** `R-04`, `QA-04`, `CU-01` a `CU-04`.
 - **Cambios realizados:**
   - Se reemplazó el esquema de reservas por las tablas `users`, `categories`, `incidents` e `incident_history` en `db/init/001_create_sgm.sql` con datos iniciales.
@@ -61,6 +62,7 @@
 
 ### Incremento 2 — CU-01: Validación de usuario institucional
 - **Fecha:** 04-12-2026
+- **Integrantes presentes:** Emily Buñay, Luis Marcillo.
 - **Drivers atendidos:** `CU-01`, `R-02`, `R-04`.
 - **Cambios realizados:** Se implementaron `ValidateUserService`, `PostgresUserRepository`, `AuthController` y `authRoutes` para exponer `POST /api/auth/validate` (da `200` si coincide código y rol, `401` si el rol no coincide, `404` si no existe).
 - **Pruebas ejecutadas:** `tests/application/ValidateUserService.test.ts` (5 pruebas) y pruebas HTTP en `tests/SgmApi.test.ts`.
@@ -68,6 +70,7 @@
 
 ### Incremento 3 — CU-02 y CU-03: Creación de reportes y asignación automática
 - **Fecha:** 04-12-2026
+- **Integrantes presentes:** Patricio Vélez, Luis Marcillo.
 - **Drivers atendidos:** `CU-02`, `CU-03`, `R-01`, `R-05`, `QA-01`, `QA-02`, `QA-04`.
 - **Cambios realizados:**
   - Se implementaron `CreateIncidentService`, `ListCatalogService`, `ListIncidentsService`, `PostgresCategoryRepository`, `PostgresIncidentRepository` y sus controladores y rutas (`GET /api/catalog`, `POST /api/incidents`, `GET /api/incidents`).
@@ -77,6 +80,7 @@
 
 ### Incremento 4 — CU-04: Actualización de estado e historial auditable
 - **Fecha:** 04-12-2026
+- **Integrantes presentes:** Emily Buñay, Patricio Vélez, Luis Marcillo.
 - **Drivers atendidos:** `CU-04`, `R-03`, `R-07`, `QA-03`.
 - **Cambios realizados:**
   - Se implementaron `UpdateIncidentStatusService` y `GetIncidentHistoryService` (como referencia son `PATCH /api/incidents/:id/status` y `GET /api/incidents/:id/history`).
@@ -86,6 +90,7 @@
 
 ### Incremento 5 — Contrato OpenAPI y pruebas HTTP
 - **Fecha:** 04-12-2026
+- **Integrantes presentes:** Patricio Vélez, Luis Marcillo.
 - **Drivers atendidos:** Contrato de API y verificación integral.
 - **Cambios realizados:** Se completó `docs/openapi.yaml` (OpenAPI 3.0.3) alineado con los 8 endpoints implementados y se publicó en `GET /openapi.yaml`. Se completó `tests/SgmApi.test.ts` con repositorios en memoria (`tests/helpers/fakes.ts`).
 - **Pruebas ejecutadas:** `npm test` (64 pruebas en 11 archivos aprobadas) y `npm run build`.
@@ -93,12 +98,24 @@
 
 ### Incremento 6 — Ajustes finales, datos iniciales y documentación para Postman
 - **Fecha:** 06-12-2026
+- **Integrantes presentes:** Emily Buñay, Luis Marcillo.
 - **Drivers atendidos:** `R-04`, `QA-04`, reproducibilidad y entrega en GitHub.
 - **Cambios realizados:**
   - Se hicieron correcciones en archivos de documentación y README.md y se validó el reinicio limpio del volumen Docker.
   - Se verificaron los casos de uso en Postman con `docs/postman/SGM_postman.json` (incluyendo errores).
 - **Pruebas ejecutadas:** Pruebas en postman, `npm test` y `npm run build`.
 - **Resultado:** Sistema publicado en la rama `main` del repositorio del equipo.
+
+### Incremento 7 — Verificación integral en entorno local y colección Postman
+- **Fecha:** 07-12-2026
+- **Responsable:** Patricio Alexander Vélez Rodríguez
+- **Drivers atendidos:** `CU-01` a `CU-04`, `QA-01` a `QA-05`, contrato OpenAPI y reproducibilidad.
+- **Cambios realizados:**
+  - Se levantó la base de datos PostgreSQL 16 mediante Docker Compose (`docker compose up -d db`), con ejecución automática del esquema relacional y de los datos semilla (`db/init/001_create_sgm.sql`).
+  - Se verificaron los flujos de `CU-01` a `CU-04` con las **14 peticiones de la colección Postman** (`docs/postman/SGM_postman.json`): validación institucional, creación con cálculo de prioridad, asignación automática y escenario `En espera`, transiciones de estado con justificación y consulta de auditoría (`GET /api/incidents/:id/history`).
+  - Se validó la publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`.
+- **Pruebas ejecutadas:** `npm test` (64 pruebas aprobadas en 11 archivos) y `npm run build`, además de las 14 peticiones de la colección Postman.
+- **Resultado:** Flujos verificados de extremo a extremo, 64 pruebas en verde y contrato OpenAPI publicado por la API.
 
 ---
 
@@ -119,35 +136,3 @@
 4. Validar el catálogo definitivo y los motivos de pausa/cancelación con el responsable de mantenimiento.
 5. Definir la política de disponibilidad y reasignación de técnicos.
 
-
-## Verificación local — 2026-12-04
-
-- Se instaló y ejecutó el proyecto en una computadora del equipo.
-- Se configuró la conexión local a PostgreSQL mediante Docker,
-  usando el host 127.0.0.1 y el puerto 5433.
-- Se consultaron correctamente las 8 categorías del catálogo.
-- Se validó el usuario de prueba EST-001.
-- Se creó un reporte eléctrico y se asignó a TEC-ELEC-01.
-- Se probaron los estados En proceso, Pausado y Terminado.
-- Se consultó el historial del cambio a En proceso.
-- Se comprobó que un reporte de higiene queda En espera
-  cuando no hay un técnico disponible.
-- npm test: 64 pruebas aprobadas en 11 archivos.
-- npm run build: compilación completada sin errores.
-
-
-### Incremento 7 — Verificación integral en entorno local y colección Postman
-
-- **Fecha:** 2026-12-07
-- **Responsable:** Patricio Alexander Vélez Rodríguez
-- **Drivers atendidos:** `CU-01` a `CU-04`, `QA-01` a `QA-05`, contrato OpenAPI y reproducibilidad.
-- **Actividades realizadas:**
-  - Levantamiento de base de datos PostgreSQL 16 mediante Docker Compose (`docker compose up -d db`) con ejecución automática del esquema relacional y datos semilla (`db/init/001_create_sgm.sql`).
-  - Ejecución completa de la suite automatizada con Vitest (`npm test`), confirmando **64 pruebas aprobadas en 11 archivos** sin errores de compilación TypeScript.
-  - Verificación funcional de las **14 peticiones de la colección Postman** (`docs/postman/SGM_postman.json`) cubriendo `CU-01` (validación institucional), `CU-02` (creación con cálculo de prioridad), `CU-03` (asignación automática y escenario `En espera`), `CU-04` (transiciones de estado con justificación) y consulta de auditoría (`GET /api/incidents/:id/history`).
-  - Validación de publicación en vivo del contrato OpenAPI 3.0.3 en `GET /openapi.yaml`.
-- **Resultado:** flujos verificados de extremo a extremo, 64 pruebas en verde y contrato OpenAPI publicado por la API.
-- **Pendientes:**
-  1. Ejecutar pruebas formales de carga y estrés (`QA-01` con 40 usuarios simultáneos y `QA-02` con 120 envíos en 2 minutos).
-  2. Ejecutar pruebas de usabilidad con usuarios representativos (`QA-05`).
-  3. Validar con mantenimiento si un técnico pasa a no disponible automáticamente al recibir un caso o puede atender varios en paralelo.
