@@ -110,14 +110,14 @@ Comprobación rápida:
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/health
-# de dar { status = ok }
+# debe dar { status = ok }
 ```
 
 ## Endpoints
 
 | Método | Ruta | Caso de uso / driver | Respuestas principales |
 |---|---|---|---|
-| `GET` | `/health` | Disponibilidad básica | `200` |
+| `GET` | `/health` | Sistema disponible | `200` |
 | `GET` | `/openapi.yaml` | Contrato de API | `200`, `500` |
 | `POST` | `/api/auth/validate` | CU-01, R-02, R-04 | `200`, `400`, `401`, `404`, `500` |
 | `GET` | `/api/catalog` | QA-04 | `200`, `500` |
@@ -131,13 +131,13 @@ El contrato completo, con esquemas y ejemplos, está en [`docs/openapi.yaml`](do
 
 ## Pruebas manuales con Postman
 
-La colección [`docs/postman/SGM.postman_collection.json`](docs/postman/SGM.postman_collection.json) reproduce los flujos CU-01 a CU-04 sin escribir comandos. Está pensada para ejecutarse en orden.
+La colección [`docs/postman/SGM_postman.json`](docs/postman/SGM_postman.json) ejecuta los flujos CU-01 a CU-04 sin escribir comandos. Está pensada para ejecutarse en el orden en el que están.
 
-La base de datos ya tiene usuarios de prueba: EST-001 (Estudiante), DOC-001 (Docente), TEC-ELEC-01 (técnico), TEC-CLIM-01 (Técnico), TEC-HIG-01 (Técnico). Las categorías se pueden ver haciendo la prueba con GET en /api/catalog.
+La base de datos ya tiene usuarios de prueba: EST-001 (Estudiante), DOC-001 (Docente), PER-001 (personal), TEC-ELEC-01 (técnico), TEC-CLIM-01 (Técnico), TEC-HIG-01 (Técnico). Las categorías se pueden ver haciendo la prueba con GET en /api/catalog.
 
 ### 1. Importar la colección
 
-1. Abre Postman y pulsa **Import**.
+1. Abre Postman, arriba a la izquierda en **file** y dale a **Import**.
 2. Selecciona el archivo `/docs/postman/SGM_postman.json`.
 3. Debería aparecer la colección **"SGM - Sistema de Gestión de Mantenimiento"**.
 
@@ -160,17 +160,17 @@ Eso, o puedes manualmente colocar en lugar de `baseUrl`, `http://localhost:3000`
 | 05 | Crear incidente de electricidad | CU-02/CU-03: queda `Asignado` a `TEC-ELEC-01`. |
 | 06 | Crear incidente de higiene | QA-02: queda `En espera` porque `TEC-HIG-01` no está disponible. |
 | 07 | Listar incidentes | Listado general. |
-| 08 | Listar incidentes de TEC-ELEC-01 | R-03: filtro por especialidad y asignación. |
-| 09 | Pasar incidente a En proceso | CU-04. |
+| 08 | Listar incidentes de TEC-ELEC-01 (Si es a otro cambia en specialistCode por el especialista que vas a buscar) | R-03: filtro por especialidad y asignación. |
+| 09 | Pasar incidente mas reciente a En proceso | CU-04. |
 | 10 | Pausar incidente con justificación | Justificación obligatoria para `Pausado`. |
-| 11 | Consultar historial | QA-03: auditoría de los cambios de estado. |
+| 11 | Consultar historial | QA-03: historial de los cambios de estado. |
 | 12 | Contrato OpenAPI | `GET /openapi.yaml`. |
 
-La petición **05** guarda automáticamente el `id` del incidente creado en la variable de colección `incidentId`, que usan las peticiones **09**, **10** y **11**. Por eso conviene ejecutarlas en orden la primera vez.
+La petición **05** guarda automáticamente el `id` del incidente actual creado en la variable de colección `incidentId`, que usan después las peticiones **09**, **10** y **11**. Por eso la idea es ejecutar todo en orden, si se llega a hacer otro incidente, debes cambiar `incidentid` por el id de ese incidente.
 
-### 4. Ejecutar toda la colección de una vez
+Si quieres ejecutar todo de una vez.
 
-1. Pulsa los tres puntos junto al nombre de la colección y elige **Run collection**.
+1. Pulsa los tres puntos junto al nombre de la colección y dale a **Run collection**.
 2. Deja todas las peticiones seleccionadas y pulsa **Run**.
 3. Revisa la pestaña **Test Results**: la petición 05 valida el código `201` y que el estado sea `Asignado`.
 
